@@ -85,7 +85,7 @@
   transition: opacity 380ms var(--ease), transform 520ms var(--ease), visibility 0s linear 0s;
 }
 .cover-art img, .video-frame video { width: 100%; height: 100%; }
-.cover-art img { object-fit: cover; object-position: 50% var(--focus, 50%); }
+.cover-art img { object-fit: cover; object-position: 50% var(--focus, 50%); transform: scale(var(--art-scale, 1)); transform-origin: 50% var(--focus, 50%); }
 /* Let edge-to-edge package artwork breathe without cutting off its lettering. */
 .cover-art.full-art { background: var(--g-surface); }
 .full-art img { position: relative; z-index: 1; object-fit: contain; }

@@ -93,7 +93,10 @@
 @keyframes enter-slide-left { from { transform: translate3d(36px, 0, 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
 @keyframes enter-band { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
 @keyframes enter-band-top { from { transform: translate3d(0, -100%, 0); } to { transform: translate3d(0, 0, 0); } }
-@keyframes coverZoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes coverZoom {
+  from { transform: scale(calc(var(--art-scale, 1) * 1.07)); }
+  to   { transform: scale(var(--art-scale, 1)); }
+}
 @keyframes panoramaDrift {
   from { transform: scale(1.02) translate3d(0, 0, 0); }
   to   { transform: scale(1.06) translate3d(-14px, -6px, 0); }

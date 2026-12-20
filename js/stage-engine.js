@@ -77,27 +77,26 @@
     calendar.querySelectorAll('span').forEach(el => fitLine(el, 26));
   }
 
-  // Each cover keeps its own focal point and an in-game cue for the muted preview.
+  // Each cover uses its official main poster (assets/posters/<slug>.webp) full-bleed.
   const shots = {
     'vindictus-defying-fate':     { y: 35, cue: 32.65 },
     'ember-and-blade':            { y: 18, cue: 20.64 },
     'brokenlore-ascend':          { y: 50, cue: 8.19 },
     'danganronpa-2x2':            { y: 22, cue: 10.53 },
-    'terranigma':                 { y: 50, cue: 26.72, still: true },
-    'ananta':                     { full: true, cue: 31.5 },
-    'stranger-than-heaven':       { y: 0, cue: 50.48, still: true },
-    'panzer-dragoon-zwei-remake': { y: 50, cue: 28.9, still: true },
+    'terranigma':                 { y: 45, cue: 26.72 },
+    'ananta':                     { y: 45, cue: 31.5 },
+    'stranger-than-heaven':       { y: 25, cue: 50.48 },
+    'panzer-dragoon-zwei-remake': { y: 45, cue: 28.9 },
     'forza-horizon-6':            { y: 50, cue: 12.2 },
-    'sf6-tifa-dlc':               { y: 50, cue: 62.36, still: true },
-    'until-dawn-2':               { y: 30, cue: 56.4, still: true },
-    'fate-extra-record':          { y: 0, cue: 14.85 },
-    'metroid-ravenous':           { y: 50, cue: 56.41, still: true },
-    'edf6-switch2':               { y: 50, cue: 80.16 },
+    'sf6-tifa-dlc':               { y: 28, cue: 62.36 },
+    'until-dawn-2':               { y: 30, cue: 56.4 },
+    'fate-extra-record':          { y: 0,  cue: 14.85 },
+    'metroid-ravenous':           { y: 35, cue: 56.41 },
     'caladrius2-dark-element':    { y: 12, cue: 22.88 },
-    'taito-milestones-5':         { full: true, cue: 26.72 },
-    'tropico-7':                 { y: 28, cue: 12.2 },
+    'taito-milestones-5':         { y: 50, cue: 26.72 },
+    'tropico-7':                  { y: 28, cue: 12.2 },
     'warhammer-40k-dark-heresy':  { y: 26, cue: 23.62 },
-    'biohazard-re-trilogy-ns2':   { y: 0, cue: 80.16, still: true },
+    'biohazard-re-trilogy-ns2':   { y: 42, cue: 80.16 },
   };
 
   function renderList(id, kind, items) {
@@ -119,10 +118,11 @@
   function renderGame(g) {
     applyGamePalette(g);
     const shot = shots[g.slug] || {};
-    const src = shot.still ? 'assets/stills/' + g.slug + '.webp' : path(g);
+    const src = path(g);
     if (poster.getAttribute('src') !== src) poster.src = src;
     poster.style.setProperty('--focus', (shot.y ?? 50) + '%');
-    poster.parentElement.classList.toggle('full-art', !!shot.full);
+    poster.style.setProperty('--art-scale', shot.scale ?? 1);
+    poster.parentElement.classList.remove('full-art');
     $('cover-date').textContent = editing() ? g.date : dateLabel(g.date);
     $('cover-title').textContent = g.title;
     $('cover-oneliner').textContent = g.oneLiner;
