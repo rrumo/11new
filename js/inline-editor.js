@@ -282,10 +282,27 @@
       const meta = await getRes.json();
       const remoteHtml = base64ToUtf8(meta.content);
 
-      const nextVersion = 'v-' + Date.now();
-      const jsonText = store.exportJsonString(nextVersion);
       const re = /(<script id="games-data-json" type="application\/json">)([\s\S]*?)(<\/script>)/;
-      if (!re.test(remoteHtml)) throw new Error('원격 index.html에서 #games-data-json을 찾지 못했어');
+      const remoteMatch = re.exec(remoteHtml);
+      if (!remoteMatch) throw new Error('원격 index.html에서 #games-data-json을 찾지 못했어');
+
+      // Merge edited fields by slug onto the remote game list so deleted games are NEVER resurrected.
+      const remoteData = JSON.parse(remoteMatch[2]);
+      const localBySlug = new Map(store.getGames().map((g) => [g.slug, g]));
+      const mergeFields = ['date', 'title', 'shortTitle', 'oneLiner', 'price', 'korean', 'voice', 'noKorean', 'points', 'tags', 'customStyles'];
+      if (Array.isArray(remoteData.games)) {
+        remoteData.games = remoteData.games.map((rg) => {
+          const lg = localBySlug.get(rg.slug);
+          if (!lg) return rg;
+          const next = Object.assign({}, rg);
+          mergeFields.forEach((f) => {
+            if (lg[f] !== undefined) next[f] = store.deepClone(lg[f]);
+          });
+          return next;
+        });
+      }
+      remoteData.storageVersion = 'v-' + Date.now();
+      const jsonText = JSON.stringify(remoteData, null, 2).replace(/<\//g, '<\\/');
       const updatedHtml = remoteHtml.replace(
         re,
         (_, open, _body, close) => `${open}\n${jsonText}\n  ${close}`
@@ -307,6 +324,7 @@
         return;
       }
       if (!putRes.ok) throw new Error(`PUT 실패 (${putRes.status})`);
+      store.setState(remoteData);
       window.__DECK__.showToast('웹 영구 반영 완료 (1~2분 후 전체 기기 적용)', true);
     } catch (err) {
       console.error('GitHub publish error:', err);
