@@ -1,84 +1,47 @@
-/* ============================================
-   DESIGN TOKENS — BALGULDAN 2027.01 DIRECT DECK
-   Inspired by John Blake × Capacity Studios Nintendo Direct Refresh
-   ============================================ */
-
-:root {
-  /* Typography: 3-tier Korean editorial pairing */
-  --font-display: 'Apple SD 산돌고딕 Neo', 'Paperlogy', 'SUIT Variable', 'Wanted Sans Variable', sans-serif;
-  --font-body: 'Apple SD 산돌고딕 Neo', 'Pretendard Variable', 'SUIT Variable', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'Space Grotesk', monospace;
-
-  /* Core studio dark palette (OBS broadcast safe) */
-  --stage-bg: #07080b;
-  --slide-bg: #0b0d12;
-  --surface-canvas: #0d1016;
-  --surface-panel: #131720;
-  --surface-elevated: #1a202c;
-  --surface-chrome: rgba(15, 19, 27, 0.88);
-  --surface-line: rgba(255, 255, 255, 0.11);
-  --surface-line-strong: rgba(255, 255, 255, 0.22);
-
-  /* Text tokens */
-  --ink-primary: #f6f7fa;
-  --ink-secondary: #cfd5e2;
-  --ink-muted: #98a2b6;
-  --ink-inverse: #0a0c10;
-
-  /* Broadcast accents (channel LIVE red, gold highlight) */
-  --live-red: #f0282a;
-  --voice-gold: #f5b942;
-  --voice-bg: rgba(245, 185, 66, 0.16);
-  --nokorean-red: #ff4d5a;
-  --nokorean-bg: rgba(255, 77, 90, 0.16);
-  --sub-cyan: #38bdf8;
-  --sub-bg: rgba(56, 189, 248, 0.14);
-  --warn-amber: #fbbf24;
-  --ok-emerald: #34d399;
-
-  /* Dynamic per-game theme (mutated smoothly by stage-engine.js) */
-  --game-primary: #e60012;
-  --game-secondary: #ff6b6b;
-  --game-surface: #141016;
-  --game-glow: rgba(230, 0, 18, 0.32);
-  --game-tint: rgba(230, 0, 18, 0.14);
-
-  /* Motion springs (Nintendo Direct snappy feel) */
-  --ease-direct: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-snap: cubic-bezier(0.16, 1.24, 0.34, 1);
-  --ease-exit: cubic-bezier(0.55, 0, 0.85, 0.35);
-
-  /* Platform chip colors */
-  --plat-ps5: #00439c;
-  --plat-ps4: #1e40af;
-  --plat-ns2: #e60012;
-  --plat-ns: #c8102e;
-  --plat-pc: #1b2838;
-  --plat-pc-accent: #66c0f4;
-  --plat-xbox: #107c10;
-  --plat-mobile: #b45309;
-
-  /* Grid measurements (matches render_goty_live_layouts.py Layout 02) */
-  --canvas-w: 1920px;
-  --canvas-h: 1080px;
-  --grid-m: 28px;
-  --grid-g: 24px;
-  --header-h: 44px;
-  --hole-y: 96px;
-  --stage-w: 1248px;
-  --stage-h: 702px;
-  --dock-y: 822px;
-  --dock-h: 230px;
-  --side-x: 1300px;
-  --side-w: 592px;
-  --cam-h: 333px;
-  --chat-y: 453px;
-  --chat-h: 599px;
-  --radius-lg: 18px;
-  --radius-md: 12px;
-  --radius-pill: 999px;
-
-  /* Layout shadows */
-  --shadow-stage: 0 24px 60px rgba(0, 0, 0, 0.56);
-  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.38);
+/* Self-hosted faces keep the live show independent of the network. */
+@font-face {
+  font-family: "Wanted";
+  src: url("../assets/fonts/WantedSans-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
 }
+@font-face {
+  font-family: "Wanted";
+  src: url("../assets/fonts/WantedSans-ExtraBlack.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Paperlogy Show";
+  src: url("../assets/fonts/Paperlogy-9Black.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+:root {
+  --accent: #141518;
+  --ink: #111215;
+  --muted: #52545c;
+  --body: "Wanted", "Wanted Sans", "Pretendard", "Malgun Gothic", sans-serif;
+  --display: "Paperlogy Show", "Paperlogy", var(--body);
+  --ease: cubic-bezier(.16, .8, .22, 1);
+  --point: polygon(0 0, calc(100% - 66px) 0, 100% 50%, calc(100% - 66px) 100%, 0 100%);
+}
+* { box-sizing: border-box; }
+body, h1, h2, p, dl, dd, ul { margin: 0; }
+ul { list-style: none; padding: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #000; }
+body {
+  font: 600 32px/1.3 var(--body);
+  color: var(--ink);
+  word-break: keep-all;
+  letter-spacing: -.035em;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: none;
+  touch-action: manipulation;
+}
+img, video, svg { display: block; }
+h1, h2 { font-weight: 900; line-height: 1.1; }
+button { font: inherit; color: inherit; border: none; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 5px solid #111215; outline-offset: -5px; }

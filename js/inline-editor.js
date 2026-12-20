@@ -54,19 +54,6 @@
     }
     store.save();
 
-    // Sync mirrored oneLiner or title immediately
-    if (key === 'oneLiner') {
-      const coverEl = document.getElementById('cover-oneliner');
-      const miniEl = document.getElementById('info-oneliner-mini');
-      if (coverEl && document.activeElement !== coverEl) coverEl.textContent = text;
-      if (miniEl && document.activeElement !== miniEl) miniEl.textContent = text;
-    }
-    if (key === 'title') {
-      const c = document.getElementById('cover-title');
-      const i = document.getElementById('info-title');
-      if (c && document.activeElement !== c) c.textContent = text;
-      if (i && document.activeElement !== i) i.textContent = text;
-    }
   }
 
   function saveStyleValue(el, styleObj) {
@@ -83,7 +70,7 @@
   function bindEditableNodes() {
     const nodes = document.querySelectorAll('[data-editable]');
     nodes.forEach((el) => {
-      el.setAttribute('contenteditable', editing ? 'true' : 'false');
+      el.setAttribute('contenteditable', editing ? 'plaintext-only' : 'false');
       el.setAttribute('spellcheck', 'false');
       if (editing && !el.dataset.editBound) {
         el.dataset.editBound = '1';
@@ -116,8 +103,9 @@
         });
         el.addEventListener('pointermove', (e) => {
           if (!dragState || dragState.el !== el) return;
-          const dx = Math.round(e.clientX - dragState.sx);
-          const dy = Math.round(e.clientY - dragState.sy);
+          const scale = document.getElementById('deck-stage').getBoundingClientRect().width / 1920;
+          const dx = Math.round((e.clientX - dragState.sx) / scale);
+          const dy = Math.round((e.clientY - dragState.sy) / scale);
           const tf = `translate3d(${dragState.ox + dx}px, ${dragState.oy + dy}px, 0)`;
           el.style.transform = tf;
         });
@@ -148,7 +136,7 @@
     }
     pushUndo();
     const cur = parseFloat(getComputedStyle(selectedEl).fontSize) || 24;
-    const next = Math.max(14, Math.min(110, Math.round(cur + delta)));
+    const next = Math.max(14, Math.min(150, Math.round(cur + delta)));
     selectedEl.style.fontSize = `${next}px`;
     saveStyleValue(selectedEl, { fontSize: `${next}px` });
   }
@@ -189,7 +177,9 @@
     store.save();
     // Clone current document, inject updated JSON, strip runtime editor states
     const clone = document.documentElement.cloneNode(true);
-    clone.querySelector('body').classList.remove('is-editing', 'obs-clean', 'cursor-idle');
+    clone.querySelector('body').classList.remove('is-editing');
+    clone.querySelector('#shared-video').removeAttribute('src');
+    clone.querySelector('#wipe-overlay').classList.remove('run');
     clone.querySelectorAll('[contenteditable]').forEach((el) => {
       el.removeAttribute('contenteditable');
       el.removeAttribute('spellcheck');
@@ -217,13 +207,12 @@
   function toggle(force) {
     editing = typeof force === 'boolean' ? force : !editing;
     document.body.classList.toggle('is-editing', editing);
-    document.getElementById('btn-edit').classList.toggle('is-active', editing);
+    window.__DECK__.rerenderCurrent();
     bindEditableNodes();
     if (!editing) selectElement(null);
     window.__DECK__.showToast(editing ? '인라인 편집 모드 (Ctrl+S 저장)' : '인라인 편집 종료');
   }
 
-  document.getElementById('btn-edit').addEventListener('click', () => toggle());
   document.getElementById('edit-font-dec').addEventListener('click', () => adjustFontSize(-2));
   document.getElementById('edit-font-inc').addEventListener('click', () => adjustFontSize(2));
   document.getElementById('edit-add-tag').addEventListener('click', addTag);

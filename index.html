@@ -1,256 +1,110 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>게임발굴단 · 2027년 1월 신작 같이보기</title>
-  <link rel="stylesheet" href="css/tokens.css" />
-  <link rel="stylesheet" href="css/layout.css" />
-  <link rel="stylesheet" href="css/components.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="assets/balguldan-logo.webp">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
-  <div class="deck-viewport">
-    <main class="deck-stage" id="deck-stage">
-      <!-- Subtle looping geometric backdrop -->
-      <div class="bg-pattern-layer" aria-hidden="true">
-        <div class="bg-dot-grid"></div>
-        <div class="bg-ribbon bg-ribbon--a"></div>
-        <div class="bg-ribbon bg-ribbon--b"></div>
-      </div>
-
-      <!-- Top Broadcast Header -->
-      <header class="broadcast-header">
-        <div class="header-left">
-          <img class="brand-logo" src="assets/balguldan-logo.webp" alt="게임발굴단" />
-          <div class="header-divider"></div>
-          <div class="header-title">2027.01 신작 같이보기</div>
-          <div class="header-date-odometer" aria-live="polite">
-            <span class="odometer-reel" id="header-odometer">2027.01</span>
-          </div>
-        </div>
-
-        <div class="header-right">
-          <div class="chrome-controls" data-runtime-chrome>
-            <button type="button" class="chrome-btn" id="btn-overview" title="전체 목록 (O)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-              <span>목록</span>
-            </button>
-            <button type="button" class="chrome-btn" id="btn-edit" title="인라인 편집 (E)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-              <span>편집</span>
-            </button>
-            <button type="button" class="chrome-btn" id="btn-fs" title="풀스크린 스테이지 (B)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              <span>확대</span>
-            </button>
-            <button type="button" class="chrome-btn" id="btn-obs" title="OBS 클린 피드 (H)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>OBS</span>
-            </button>
-          </div>
-          <div class="live-badge">
-            <span class="live-dot"></span>
-            <span>LIVE</span>
-          </div>
-        </div>
-      </header>
-
-      <!-- Main 16:9 Showcase Stage (1248x702) -->
-      <section class="showcase-frame" id="showcase-frame">
-        <!-- 3-Layer Nintendo Direct Wipe -->
-        <div class="wipe-overlay" id="wipe-overlay" aria-hidden="true">
-          <div class="wipe-layer wipe-layer--1"></div>
-          <div class="wipe-layer wipe-layer--2"></div>
-          <div class="wipe-layer wipe-layer--3"></div>
-        </div>
-
-        <!-- Step 0: Intro -->
-        <div class="slide intro-stage active" id="view-intro">
-          <div class="intro-stripes" aria-hidden="true">
-            <div class="intro-stripe"></div>
-            <div class="intro-stripe"></div>
-            <div class="intro-stripe"></div>
-          </div>
-          <div class="intro-mosaic" id="intro-mosaic"></div>
-          <div class="intro-copy">
-            <div class="intro-kicker">2026.12.28 LIVE</div>
-            <h1 class="intro-headline">2027년 1월<br /><span>신작 같이보기</span></h1>
-            <div class="intro-meta-row">
-              <div class="intro-stat-chip">총 20종 라인업</div>
-              <div class="intro-stat-chip">KST 출시일 순</div>
-              <div class="intro-stat-chip">한글·비한글화 구분</div>
-            </div>
-            <button type="button" class="intro-start-btn" id="btn-intro-start">
-              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-              <span>첫 작품 보기</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Steps 1..60: Unified Game Stage (cover / trailer / info) -->
-        <div class="slide game-stage" id="view-game" data-phase="cover">
-          <div class="stage-accent-bar"></div>
-
-          <!-- Poster backdrop -->
-          <div class="stage-poster-layer">
-            <img class="stage-poster-img" id="stage-poster-img" src="" alt="" />
-            <div class="stage-poster-scrim"></div>
-          </div>
-
-          <!-- Shared morphing <video> box (fullscreen in trailer, docked 480x270 in info) -->
-          <div class="shared-video-box" id="shared-video-box">
-            <video class="shared-video-el" id="shared-video" playsinline preload="metadata"></video>
-            <div class="video-fallback-notice" id="video-fallback">
-              <span>로컬 트레일러 로드 실패</span>
-              <span style="font-size:18px;color:#98a2b6;">하단 원본 버튼으로 유튜브 이동 가능</span>
-            </div>
-          </div>
-
-          <!-- Phase 1: Cover + One-liner -->
-          <div class="phase-cover">
-            <div class="cover-top">
-              <div class="cover-date-pill" id="cover-date" data-editable="date">01/07</div>
-              <div class="cover-badges" id="cover-badges"></div>
-            </div>
-            <div class="cover-bottom">
-              <div class="cover-platforms" id="cover-platforms"></div>
-              <h2 class="cover-title" id="cover-title" data-editable="title">게임 제목</h2>
-              <div class="cover-oneliner-wrap">
-                <p class="cover-oneliner" id="cover-oneliner" data-editable="oneLiner">게임 한마디 초안</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Phase 2: Nintendo Direct Snap Lower Third -->
-          <div class="trailer-lower-third" id="trailer-lower-third">
-            <div class="lt-date" id="lt-date">01/07</div>
-            <div class="lt-body">
-              <div class="lt-title" id="lt-title">게임 제목</div>
-              <div class="lt-sub" id="lt-sub">PS5 | PC · 무료</div>
-            </div>
-          </div>
-
-          <!-- Phase 3: Full Info Sheet -->
-          <div class="phase-info">
-            <div class="info-left-col">
-              <div class="info-oneliner-mini" id="info-oneliner-mini" data-editable="oneLiner">한마디</div>
-              <div class="info-raw-line-card">
-                <div class="info-raw-label">RELEASE SPEC</div>
-                <p class="info-raw-text" id="info-raw-line" data-editable="rawLine"></p>
-              </div>
-            </div>
-
-            <div class="info-right-col">
-              <div class="info-header-block">
-                <div class="info-meta-top">
-                  <span class="info-date-chip" id="info-date">01/07 (KST)</span>
-                  <div class="cover-platforms" id="info-platforms"></div>
-                </div>
-                <h2 class="info-title" id="info-title" data-editable="title">게임 제목</h2>
-              </div>
-
-              <div class="info-hero-specs">
-                <div class="spec-box">
-                  <span class="spec-label">정가 / 판매 방식</span>
-                  <div class="spec-value" id="info-price" data-editable="price">무료</div>
-                </div>
-                <div class="spec-box">
-                  <span class="spec-label">한국어 지원</span>
-                  <div class="spec-value" id="info-lang-value">한국어 음성 지원</div>
-                </div>
-              </div>
-
-              <div class="info-tags-block">
-                <div class="info-tags-list" id="info-tags"></div>
-              </div>
-
-              <ul class="info-points-list" id="info-points"></ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 61: Outro Calendar -->
-        <div class="slide outro-stage" id="view-outro">
-          <div class="outro-header">
-            <h2 class="outro-title">2027년 1월 전체 라인업 요약</h2>
-            <span class="intro-stat-chip">총 20종 · KST 기준</span>
-          </div>
-          <div class="outro-grid" id="outro-grid"></div>
+  <main id="deck-stage" class="deck-stage" aria-label="2027년 1월 신작 같이보기">
+    <div id="showcase-frame">
+      <section id="view-intro" class="slide intro active" aria-labelledby="program-title">
+        <svg class="panorama" viewBox="0 0 1920 1080" aria-hidden="true">
+          <defs>
+            <clipPath id="upper"><path d="M600 0H1920V259L600 500Z"/></clipPath>
+            <clipPath id="middle"><path d="M600 511L1920 270V633L600 874Z"/></clipPath>
+            <clipPath id="lower"><path d="M600 885L1920 644V1080H600Z"/></clipPath>
+          </defs>
+          <g clip-path="url(#upper)">
+            <image href="assets/stills/stranger-than-heaven.webp" x="600" y="-60" width="1360" height="765"/>
+          </g>
+          <g clip-path="url(#middle)">
+            <image href="assets/posters/danganronpa-2x2.webp" x="600" y="151" width="1328" height="747"/>
+          </g>
+          <g clip-path="url(#lower)">
+            <image href="assets/stills/metroid-ravenous.webp" x="600" y="580" width="1380" height="776"/>
+          </g>
+        </svg>
+        <svg class="fold" viewBox="0 0 1920 1080" aria-hidden="true">
+          <defs>
+            <linearGradient id="mono-face" x1="0" y1="0" x2=".85" y2=".7">
+              <stop stop-color="#1b1c20"/><stop offset="1" stop-color="#0d0e11"/>
+            </linearGradient>
+            <linearGradient id="back-fold" x1=".5" y1=".45" x2=".75" y2=".88">
+              <stop stop-color="#050507"/><stop offset="1" stop-color="#18191d"/>
+            </linearGradient>
+          </defs>
+          <path fill="#fff" d="M0 0H805L1106 505Q1127 540 1106 575L805 1080H0Z"/>
+          <path fill="url(#back-fold)" d="M0 0H784L1084 504Q1106 540 1084 576L784 1080H0Z"/>
+          <path fill="#2c2e34" d="M0 0H784L1084 504Q1106 540 1084 576L1028 670 619 0Z"/>
+          <path fill="url(#mono-face)" d="M0 0H720L1019 504Q1041 540 1019 576L720 1080H0Z"/>
+          <path fill="#ffffff" opacity=".06" d="M-152 540 170 0H267L-55 540Z"/>
+          <path fill="#000000" opacity=".35" d="M-220 532 105 1080H346L21 532Z"/>
+          <path fill="#22242a" d="M-63 612 214 1080H0Z"/>
+        </svg>
+        <div class="wordmark">
+          <img class="intro-logo" src="assets/balguldan-logo.webp" alt="게임발굴단" width="226" height="134" fetchpriority="high">
+          <h1 id="program-title">
+            <span class="month">2027년 1월</span>
+            <span class="program">
+              <svg viewBox="0 0 956 222" aria-hidden="true">
+                <path fill="white" d="M0 0H879Q892 0 899 12L950 98Q958 111 950 124L899 210Q892 222 879 222H0Z"/>
+              </svg>
+              <span>신작 같이보기</span>
+            </span>
+          </h1>
         </div>
       </section>
 
-      <!-- Bottom Direct Timeline & Control Dock (1248x230) -->
-      <aside class="timeline-dock">
-        <div class="rail-wrap" id="timeline-rail"></div>
-        <div class="dock-bottom-row">
-          <div class="phase-tabs">
-            <button type="button" class="phase-tab" data-phase="cover">커버</button>
-            <button type="button" class="phase-tab" data-phase="trailer">트레일러</button>
-            <button type="button" class="phase-tab" data-phase="info">정보</button>
-          </div>
-
-          <div class="dock-center-summary" id="dock-center-summary">
-            <div class="dock-summary-title" id="dock-summary-title">게임발굴단 2027년 1월 신작 같이보기</div>
-            <div class="dock-summary-meta" id="dock-summary-meta">총 20종 라인업 · KST 출시일 순 · 2026.12.28 라이브</div>
-          </div>
-
-          <div class="dock-video-bar" id="dock-video-bar">
-            <button type="button" class="vid-btn" id="btn-vid-play" title="재생/일시정지 (K)">
-              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-            </button>
-            <input type="range" class="vid-seek" id="vid-seek" min="0" max="1000" value="0" aria-label="트레일러 탐색" />
-            <span class="vid-time" id="vid-time">0:00 / 0:00</span>
-            <button type="button" class="vid-btn" id="btn-vid-mute" title="음소거 (M)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            </button>
-            <a class="chrome-btn" id="btn-yt-source" href="#" target="_blank" rel="noopener" style="height:40px;text-decoration:none;">원본</a>
-          </div>
-
-          <div class="dock-nav-btns">
-            <button type="button" class="nav-circle-btn" id="btn-prev" title="이전 (←)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <button type="button" class="nav-circle-btn" id="btn-next" title="다음 (→ / Space)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-          </div>
+      <section id="view-game" class="slide game" data-phase="cover" aria-label="게임 소개" hidden>
+        <div class="cover-art">
+          <img id="stage-poster-img" alt="">
         </div>
-      </aside>
-
-      <!-- Right OBS Cam Slot (1300, 96, 592x333, exact 16:9) -->
-      <div class="obs-slot obs-cam-slot">
-        <div class="obs-slot-inner">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
-          <div class="obs-slot-title">OBS CAM SLOT</div>
-          <div class="obs-slot-size">592 × 333 (16:9)</div>
+        <div class="video-frame" id="shared-video-box">
+          <video id="shared-video" playsinline preload="metadata" disablepictureinpicture aria-label="게임 트레일러"></video>
+          <a id="video-fallback" target="_blank" rel="noopener" hidden>원본 트레일러 보기</a>
         </div>
-      </div>
 
-      <!-- Right OBS Chat Slot (1300, 453, 592x599) -->
-      <div class="obs-slot obs-chat-slot">
-        <div class="obs-slot-inner">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <div class="obs-slot-title">OBS CHAT SLOT</div>
-          <div class="obs-slot-size">592 × 599</div>
+        <header class="title-band">
+          <div class="release">
+            <span id="cover-date" data-editable="date"></span>
+          </div>
+          <div class="title-copy">
+            <h2 id="cover-title" data-editable="title"></h2>
+            <p id="cover-oneliner" data-editable="oneLiner"></p>
+            <p id="info-platforms"></p>
+          </div>
+        </header>
+
+        <div class="phase-info">
+          <div class="details">
+            <dl>
+              <div><dt>가격</dt><dd id="info-price" data-editable="price"></dd></div>
+              <div><dt>한국어</dt><dd id="info-lang-value"></dd></div>
+            </dl>
+            <ul id="info-points"></ul>
+          </div>
+          <ul id="info-tags"></ul>
         </div>
-      </div>
-    </main>
-  </div>
+      </section>
 
-  <!-- Overview Modal (O key) -->
-  <div class="overview-modal" id="overview-modal" data-runtime-chrome>
-    <div class="overview-head">
-      <h2>2027년 1월 라인업 전체 보기 (20종)</h2>
-      <button type="button" class="chrome-btn" id="btn-overview-close">닫기</button>
+      <section id="view-outro" class="slide calendar" aria-labelledby="lineup-title" hidden>
+        <header>
+          <h2 id="lineup-title">2027년 1월 신작 일정</h2>
+          <img src="assets/balguldan-logo.webp" width="164" height="97" alt="게임발굴단">
+        </header>
+        <div id="outro-grid"></div>
+      </section>
     </div>
-    <div class="overview-grid" id="overview-grid"></div>
-  </div>
+    <div id="wipe-overlay" aria-hidden="true"></div>
+  </main>
 
-  <!-- Inline Editor Toolbar (E key) -->
-  <div class="edit-toolbar" id="edit-toolbar" data-runtime-chrome>
+  <!-- 편집 도구는 E 키로만 표시 -->
+  <div class="edit-toolbar" id="edit-toolbar">
     <span class="edit-status" id="edit-status">편집 모드 활성</span>
     <button type="button" class="edit-btn" id="edit-font-dec">A-</button>
     <button type="button" class="edit-btn" id="edit-font-inc">A+</button>
@@ -263,7 +117,7 @@
     <button type="button" class="edit-btn" id="edit-close">완료</button>
   </div>
 
-  <div class="toast" id="toast" data-runtime-chrome></div>
+  <div class="toast" id="toast"></div>
 
   <!-- Embedded Master Data (edited values serialized back here on Ctrl+S) -->
   <script id="games-data-json" type="application/json">
