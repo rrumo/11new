@@ -32,6 +32,7 @@
   }
   resize();
   addEventListener('resize', resize);
+  document.addEventListener('fullscreenchange', () => { resize(); requestAnimationFrame(resize); });
 
   function showToast(message, force = false) {
     if (!editing() && !force) return;
@@ -360,7 +361,7 @@
         if (index >= 0 && phase !== 'trailer') window.BalguldanEditor.toggle();
         else showToast('게임 표지 또는 정보 화면에서 E를 눌러 편집할 수 있어', true);
         break;
-      case 'KeyB': case 'KeyF':
+      case 'KeyB': case 'KeyF': case 'F11':
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         else document.documentElement.requestFullscreen?.().catch(() => {});
         break;

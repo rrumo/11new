@@ -8,7 +8,7 @@
   transform: translate(-50%, -50%) scale(var(--zoom, 1));
   isolation: isolate;
   overflow: hidden;
-  background: white;
+  background: #000;
 }
 #showcase-frame, .slide, .panorama, .fold {
   position: absolute;
@@ -16,6 +16,11 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+}
+.fold {
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
 }
 .intro { background: #fff; }
 .wordmark {
@@ -63,11 +68,11 @@
 }
 .cover-art, .video-frame {
   position: absolute;
-  inset: 0;
+  inset: -1px;
   background: #000;
 }
 .cover-art {
-  bottom: 230px;
+  inset: -2px -2px 229px -2px;
   opacity: 1;
   transform: scale(1);
   visibility: visible;
@@ -106,7 +111,7 @@
 }
 .title-band {
   position: absolute;
-  inset: auto 0 0;
+  inset: auto -2px -1px -2px;
   display: flex;
   align-items: center;
   gap: 48px;
@@ -117,8 +122,9 @@
 .release {
   position: relative;
   flex: 0 0 400px;
-  padding: 0 44px 0 22px;
-  height: 100%;
+  padding: 0 44px 0 24px;
+  height: calc(100% + 2px);
+  margin: -1px 0 -1px -2px;
   display: grid;
   place-items: center;
   color: white;
@@ -184,7 +190,7 @@
 .game[data-phase="info"] #info-platforms { display: block; }
 
 .game[data-phase="info"] .title-band {
-  top: 0;
+  top: -1px;
   bottom: auto;
   box-shadow: 0 4px 24px #1c21300d;
 }
