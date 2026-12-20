@@ -81,7 +81,6 @@
   const shots = {
     'vindictus-defying-fate':     { y: 35, cue: 32.65 },
     'ember-and-blade':            { y: 18, cue: 20.64 },
-    'tokyo-valkyries':            { y: 25, cue: 22.8, still: true },
     'brokenlore-ascend':          { y: 50, cue: 8.19 },
     'danganronpa-2x2':            { y: 22, cue: 10.53 },
     'terranigma':                 { y: 50, cue: 26.72, still: true },

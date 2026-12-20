@@ -38,7 +38,7 @@
   font-size: 34px;
   transition: background 160ms ease, transform 180ms var(--ease);
 }
-.entry:nth-child(10n) { border: none; }
+.entry:nth-child(10n), .entry:last-child { border: none; }
 .entry img { width: 108px; aspect-ratio: 16/9; object-fit: cover; }
 .entry time { color: #464850; text-align: center; font-size: 32px; }
 .entry span { min-width: 0; }
