@@ -1,0 +1,478 @@
+/* ============================================
+   FIXED 16:9 STAGE + OBS BROADCAST LAYOUT
+   Includes viewport-base.css invariants & 1px-aligned OBS holes
+   ============================================ */
+
+/* 1. Lock browser viewport */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--stage-bg, #07080b);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+button,
+a,
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* 2. Full-window viewport wrapper */
+.deck-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--stage-bg, #07080b);
+}
+
+/* 3. Fixed 1920x1080 design canvas */
+.deck-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  overflow: hidden;
+  transform-origin: 0 0;
+  background:
+    radial-gradient(ellipse 1100px 640px at 26% 18%, color-mix(in srgb, var(--game-primary) 20%, transparent), transparent 62%),
+    radial-gradient(ellipse 840px 620px at 88% 82%, color-mix(in srgb, var(--game-secondary) 12%, transparent), transparent 64%),
+    linear-gradient(155deg, #090b10 0%, #0b0e14 54%, #080a0f 100%);
+  transition: background 480ms var(--ease-direct);
+}
+
+/* Geometric looping backdrop (John Blake Nintendo Direct flavor) */
+.bg-pattern-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-dot-grid {
+  position: absolute;
+  inset: -48px;
+  background-image: radial-gradient(color-mix(in srgb, var(--game-primary) 26%, rgba(255, 255, 255, 0.14)) 1.5px, transparent 1.5px);
+  background-size: 40px 40px;
+  opacity: 0.22;
+  animation: bgDrift 26s linear infinite;
+}
+
+.bg-ribbon {
+  position: absolute;
+  width: 680px;
+  height: 180px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--game-primary) 28%, transparent);
+  opacity: 0.26;
+  transform: rotate(-18deg);
+  animation: ribbonFloat 18s ease-in-out infinite alternate;
+}
+
+.bg-ribbon--a {
+  left: -180px;
+  top: 720px;
+}
+
+.bg-ribbon--b {
+  right: -200px;
+  top: 120px;
+  border-color: color-mix(in srgb, var(--game-secondary) 26%, transparent);
+  animation-duration: 22s;
+  animation-direction: alternate-reverse;
+}
+
+.deck-stage.is-transitioning .bg-dot-grid,
+.deck-stage.is-transitioning .bg-ribbon,
+.deck-stage.is-video-playing .bg-dot-grid,
+.deck-stage.is-video-playing .bg-ribbon {
+  animation-play-state: paused;
+}
+
+@keyframes bgDrift {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(40px, 40px, 0); }
+}
+
+@keyframes ribbonFloat {
+  0% { transform: translate3d(0, 0, 0) rotate(-18deg); }
+  100% { transform: translate3d(38px, -28px, 0) rotate(-15deg); }
+}
+
+/* 4. Top header bar (y: 28..72) */
+.broadcast-header {
+  position: absolute;
+  left: var(--grid-m);
+  right: var(--grid-m);
+  top: var(--grid-m);
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.brand-logo {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55));
+}
+
+.header-divider {
+  width: 2px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 2px;
+}
+
+.header-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.header-date-odometer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--game-primary) 24%, #11151d);
+  border: 1.5px solid color-mix(in srgb, var(--game-primary) 68%, transparent);
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+  overflow: hidden;
+  transition: background 320ms var(--ease-direct), border-color 320ms var(--ease-direct);
+}
+
+.odometer-reel {
+  display: inline-block;
+  line-height: 34px;
+  will-change: transform, opacity;
+}
+
+.odometer-reel.is-flipping {
+  animation: odometerFlip 360ms var(--ease-snap);
+}
+
+@keyframes odometerFlip {
+  0% { transform: translate3d(0, 22px, 0); opacity: 0; }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chrome-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chrome-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--surface-line-strong);
+  background: rgba(18, 22, 31, 0.85);
+  color: var(--ink-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.chrome-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.chrome-btn:active {
+  transform: scale(0.96);
+}
+
+.chrome-btn.is-active {
+  background: var(--game-primary);
+  border-color: var(--game-primary);
+  color: #fff;
+}
+
+.chrome-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--live-red);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  box-shadow: 0 6px 20px rgba(240, 40, 42, 0.36);
+}
+
+.live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  animation: livePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.84); }
+}
+
+/* 5. Main showcase stage (x:28, y:96, w:1248, h:702 = exact 16:9) */
+.showcase-frame {
+  position: absolute;
+  left: var(--grid-m);
+  top: var(--hole-y);
+  width: var(--stage-w);
+  height: var(--stage-h);
+  border-radius: var(--radius-lg);
+  background: var(--surface-canvas);
+  border: 2.5px solid color-mix(in srgb, var(--game-primary) 75%, rgba(255, 255, 255, 0.25));
+  box-shadow: var(--shadow-stage), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 42px var(--game-glow);
+  overflow: hidden;
+  z-index: 10;
+  transition:
+    left 420ms var(--ease-direct),
+    top 420ms var(--ease-direct),
+    width 420ms var(--ease-direct),
+    height 420ms var(--ease-direct),
+    border-color 360ms var(--ease-direct),
+    box-shadow 360ms var(--ease-direct);
+}
+
+/* 6. Bottom Direct timeline & quick-spec dock (x:28, y:822, w:1248, h:230) */
+.timeline-dock {
+  position: absolute;
+  left: var(--grid-m);
+  top: var(--dock-y);
+  width: var(--stage-w);
+  height: var(--dock-h);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(18, 22, 31, 0.96) 0%, rgba(12, 15, 21, 0.98) 100%);
+  border: 1.5px solid var(--surface-line-strong);
+  box-shadow: var(--shadow-card);
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  z-index: 12;
+  transition: opacity 280ms var(--ease-direct), transform 360ms var(--ease-direct);
+}
+
+/* 7. Right OBS slots: Cam PIP (592x333, 16:9) & Chat (592x599) */
+.obs-slot {
+  position: absolute;
+  left: var(--side-x);
+  width: var(--side-w);
+  border-radius: var(--radius-lg);
+  background: rgba(11, 13, 18, 0.92);
+  border: 2.5px solid color-mix(in srgb, var(--game-primary) 58%, rgba(255, 255, 255, 0.16));
+  box-shadow: var(--shadow-card), 0 0 28px color-mix(in srgb, var(--game-primary) 18%, transparent);
+  overflow: hidden;
+  z-index: 10;
+  transition:
+    opacity 280ms var(--ease-direct),
+    transform 360ms var(--ease-direct),
+    border-color 360ms var(--ease-direct),
+    box-shadow 360ms var(--ease-direct);
+}
+
+.obs-cam-slot {
+  top: var(--hole-y);
+  height: var(--cam-h);
+}
+
+.obs-chat-slot {
+  top: var(--chat-y);
+  height: var(--chat-h);
+}
+
+.obs-slot-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.018),
+      rgba(255, 255, 255, 0.018) 12px,
+      transparent 12px,
+      transparent 24px
+    );
+  color: rgba(255, 255, 255, 0.34);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+.obs-slot-inner svg {
+  width: 34px;
+  height: 34px;
+  opacity: 0.45;
+}
+
+.obs-slot-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.obs-slot-size {
+  font-size: 15px;
+  opacity: 0.72;
+}
+
+/* Chroma-key green hole toggle (C key) */
+body.obs-chroma .obs-cam-slot,
+body.obs-chroma .obs-chat-slot {
+  background: #00ff00;
+  box-shadow: none;
+}
+
+body.obs-chroma .obs-slot-inner {
+  visibility: hidden;
+}
+
+/* OBS Clean Feed (?obs=1 or H key) */
+body.obs-clean [data-runtime-chrome],
+body.obs-clean .chrome-controls,
+body.obs-clean .obs-slot-inner,
+body.obs-clean .edit-toolbar,
+body.obs-clean .overview-modal {
+  display: none !important;
+}
+
+/* Idle cursor auto-hide for live broadcast */
+body.cursor-idle,
+body.cursor-idle * {
+  cursor: none !important;
+}
+
+/* Fullscreen Showcase Mode (B key) */
+body.stage-fullscreen .timeline-dock,
+body.stage-fullscreen .obs-slot {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(24px, 0, 0);
+}
+
+body.stage-fullscreen .showcase-frame {
+  left: 112px;
+  top: 86px;
+  width: 1696px;
+  height: 954px; /* Exact 16:9 */
+}
+
+/* Slide compatibility selector for audit-deck.mjs */
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.slide.active,
+.slide.visible,
+.slide.is-active {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Explicit reduced motion opt-in (?rm=1) */
+html.reduced-motion *,
+html.reduced-motion *::before,
+html.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Print support */
+@page {
+  size: 1920px 1080px;
+  margin: 0;
+}
+
+@media print {
+  .chrome-controls,
+  .edit-toolbar,
+  .overview-modal,
+  [data-runtime-chrome] {
+    display: none !important;
+  }
+}

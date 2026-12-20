@@ -1,0 +1,79 @@
+/* ============================================
+   GAMES DATA STORE — parses embedded #games-data-json
+   and syncs inline edits with localStorage ("balguldan_11new_v1").
+   ============================================ */
+(function () {
+  const STORAGE_KEY = 'balguldan_11new_v1';
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function loadBaseData() {
+    const el = document.getElementById('games-data-json');
+    if (!el) return { meta: {}, games: [] };
+    try {
+      return JSON.parse(el.textContent);
+    } catch (err) {
+      console.error('Failed to parse #games-data-json:', err);
+      return { meta: {}, games: [] };
+    }
+  }
+
+  const baseData = loadBaseData();
+  let state = deepClone(baseData);
+
+  function mergeSaved() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || saved.storageVersion !== baseData.storageVersion) return;
+      if (Array.isArray(saved.games) && saved.games.length === baseData.games.length) {
+        state = saved;
+      }
+    } catch (err) {
+      console.warn('Ignoring corrupted localStorage data:', err);
+    }
+  }
+
+  mergeSaved();
+
+  function save() {
+    try {
+      state.storageVersion = baseData.storageVersion || 'v1';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      console.warn('localStorage save failed:', err);
+    }
+  }
+
+  function reset() {
+    state = deepClone(baseData);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+    return state;
+  }
+
+  function exportJsonString() {
+    const clean = deepClone(state);
+    return JSON.stringify(clean, null, 2).replace(/<\//g, '<\\/');
+  }
+
+  window.BalguldanStore = {
+    STORAGE_KEY,
+    getMeta: () => state.meta || {},
+    getGames: () => state.games || [],
+    getGame: (idx) => (state.games && state.games[idx]) || null,
+    getState: () => state,
+    setState: (next) => {
+      state = deepClone(next);
+      save();
+    },
+    save,
+    reset,
+    exportJsonString,
+    deepClone,
+  };
+})();

@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>게임발굴단 · 2027년 1월 신작 같이보기</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="deck-viewport">
+    <main class="deck-stage" id="deck-stage">
+      <!-- Subtle looping geometric backdrop -->
+      <div class="bg-pattern-layer" aria-hidden="true">
+        <div class="bg-dot-grid"></div>
+        <div class="bg-ribbon bg-ribbon--a"></div>
+        <div class="bg-ribbon bg-ribbon--b"></div>
+      </div>
+
+      <!-- Top Broadcast Header -->
+      <header class="broadcast-header">
+        <div class="header-left">
+          <img class="brand-logo" src="assets/balguldan-logo.webp" alt="게임발굴단" />
+          <div class="header-divider"></div>
+          <div class="header-title">2027.01 신작 같이보기</div>
+          <div class="header-date-odometer" aria-live="polite">
+            <span class="odometer-reel" id="header-odometer">2027.01</span>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="chrome-controls" data-runtime-chrome>
+            <button type="button" class="chrome-btn" id="btn-overview" title="전체 목록 (O)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span>목록</span>
+            </button>
+            <button type="button" class="chrome-btn" id="btn-edit" title="인라인 편집 (E)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>편집</span>
+            </button>
+            <button type="button" class="chrome-btn" id="btn-fs" title="풀스크린 스테이지 (B)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <span>확대</span>
+            </button>
+            <button type="button" class="chrome-btn" id="btn-obs" title="OBS 클린 피드 (H)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>OBS</span>
+            </button>
+          </div>
+          <div class="live-badge">
+            <span class="live-dot"></span>
+            <span>LIVE</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main 16:9 Showcase Stage (1248x702) -->
+      <section class="showcase-frame" id="showcase-frame">
+        <!-- 3-Layer Nintendo Direct Wipe -->
+        <div class="wipe-overlay" id="wipe-overlay" aria-hidden="true">
+          <div class="wipe-layer wipe-layer--1"></div>
+          <div class="wipe-layer wipe-layer--2"></div>
+          <div class="wipe-layer wipe-layer--3"></div>
+        </div>
+
+        <!-- Step 0: Intro -->
+        <div class="slide intro-stage active" id="view-intro">
+          <div class="intro-stripes" aria-hidden="true">
+            <div class="intro-stripe"></div>
+            <div class="intro-stripe"></div>
+            <div class="intro-stripe"></div>
+          </div>
+          <div class="intro-mosaic" id="intro-mosaic"></div>
+          <div class="intro-copy">
+            <div class="intro-kicker">2026.12.28 LIVE</div>
+            <h1 class="intro-headline">2027년 1월<br /><span>신작 같이보기</span></h1>
+            <div class="intro-meta-row">
+              <div class="intro-stat-chip">총 20종 라인업</div>
+              <div class="intro-stat-chip">KST 출시일 순</div>
+              <div class="intro-stat-chip">한글·비한글화 구분</div>
+            </div>
+            <button type="button" class="intro-start-btn" id="btn-intro-start">
+              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <span>첫 작품 보기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Steps 1..60: Unified Game Stage (cover / trailer / info) -->
+        <div class="slide game-stage" id="view-game" data-phase="cover">
+          <div class="stage-accent-bar"></div>
+
+          <!-- Poster backdrop -->
+          <div class="stage-poster-layer">
+            <img class="stage-poster-img" id="stage-poster-img" src="" alt="" />
+            <div class="stage-poster-scrim"></div>
+          </div>
+
+          <!-- Shared morphing <video> box (fullscreen in trailer, docked 480x270 in info) -->
+          <div class="shared-video-box" id="shared-video-box">
+            <video class="shared-video-el" id="shared-video" playsinline preload="metadata"></video>
+            <div class="video-fallback-notice" id="video-fallback">
+              <span>로컬 트레일러 로드 실패</span>
+              <span style="font-size:18px;color:#98a2b6;">하단 원본 버튼으로 유튜브 이동 가능</span>
+            </div>
+          </div>
+
+          <!-- Phase 1: Cover + One-liner -->
+          <div class="phase-cover">
+            <div class="cover-top">
+              <div class="cover-date-pill" id="cover-date" data-editable="date">01/07</div>
+              <div class="cover-badges" id="cover-badges"></div>
+            </div>
+            <div class="cover-bottom">
+              <div class="cover-platforms" id="cover-platforms"></div>
+              <h2 class="cover-title" id="cover-title" data-editable="title">게임 제목</h2>
+              <div class="cover-oneliner-wrap">
+                <p class="cover-oneliner" id="cover-oneliner" data-editable="oneLiner">게임 한마디 초안</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phase 2: Nintendo Direct Snap Lower Third -->
+          <div class="trailer-lower-third" id="trailer-lower-third">
+            <div class="lt-date" id="lt-date">01/07</div>
+            <div class="lt-body">
+              <div class="lt-title" id="lt-title">게임 제목</div>
+              <div class="lt-sub" id="lt-sub">PS5 | PC · 무료</div>
+            </div>
+          </div>
+
+          <!-- Phase 3: Full Info Sheet -->
+          <div class="phase-info">
+            <div class="info-left-col">
+              <div class="info-oneliner-mini" id="info-oneliner-mini" data-editable="oneLiner">한마디</div>
+              <div class="info-raw-line-card">
+                <div class="info-raw-label">RELEASE SPEC</div>
+                <p class="info-raw-text" id="info-raw-line" data-editable="rawLine"></p>
+              </div>
+            </div>
+
+            <div class="info-right-col">
+              <div class="info-header-block">
+                <div class="info-meta-top">
+                  <span class="info-date-chip" id="info-date">01/07 (KST)</span>
+                  <div class="cover-platforms" id="info-platforms"></div>
+                </div>
+                <h2 class="info-title" id="info-title" data-editable="title">게임 제목</h2>
+              </div>
+
+              <div class="info-hero-specs">
+                <div class="spec-box">
+                  <span class="spec-label">정가 / 판매 방식</span>
+                  <div class="spec-value" id="info-price" data-editable="price">무료</div>
+                </div>
+                <div class="spec-box">
+                  <span class="spec-label">한국어 지원</span>
+                  <div class="spec-value" id="info-lang-value">한국어 음성 지원</div>
+                </div>
+              </div>
+
+              <div class="info-tags-block">
+                <div class="info-tags-list" id="info-tags"></div>
+              </div>
+
+              <ul class="info-points-list" id="info-points"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 61: Outro Calendar -->
+        <div class="slide outro-stage" id="view-outro">
+          <div class="outro-header">
+            <h2 class="outro-title">2027년 1월 전체 라인업 요약</h2>
+            <span class="intro-stat-chip">총 20종 · KST 기준</span>
+          </div>
+          <div class="outro-grid" id="outro-grid"></div>
+        </div>
+      </section>
+
+      <!-- Bottom Direct Timeline & Control Dock (1248x230) -->
+      <aside class="timeline-dock">
+        <div class="rail-wrap" id="timeline-rail"></div>
+        <div class="dock-bottom-row">
+          <div class="phase-tabs">
+            <button type="button" class="phase-tab" data-phase="cover">커버</button>
+            <button type="button" class="phase-tab" data-phase="trailer">트레일러</button>
+            <button type="button" class="phase-tab" data-phase="info">정보</button>
+          </div>
+
+          <div class="dock-center-summary" id="dock-center-summary">
+            <div class="dock-summary-title" id="dock-summary-title">게임발굴단 2027년 1월 신작 같이보기</div>
+            <div class="dock-summary-meta" id="dock-summary-meta">총 20종 라인업 · KST 출시일 순 · 2026.12.28 라이브</div>
+          </div>
+
+          <div class="dock-video-bar" id="dock-video-bar">
+            <button type="button" class="vid-btn" id="btn-vid-play" title="재생/일시정지 (K)">
+              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+            <input type="range" class="vid-seek" id="vid-seek" min="0" max="1000" value="0" aria-label="트레일러 탐색" />
+            <span class="vid-time" id="vid-time">0:00 / 0:00</span>
+            <button type="button" class="vid-btn" id="btn-vid-mute" title="음소거 (M)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </button>
+            <a class="chrome-btn" id="btn-yt-source" href="#" target="_blank" rel="noopener" style="height:40px;text-decoration:none;">원본</a>
+          </div>
+
+          <div class="dock-nav-btns">
+            <button type="button" class="nav-circle-btn" id="btn-prev" title="이전 (←)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" class="nav-circle-btn" id="btn-next" title="다음 (→ / Space)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right OBS Cam Slot (1300, 96, 592x333, exact 16:9) -->
+      <div class="obs-slot obs-cam-slot">
+        <div class="obs-slot-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
+          <div class="obs-slot-title">OBS CAM SLOT</div>
+          <div class="obs-slot-size">592 × 333 (16:9)</div>
+        </div>
+      </div>
+
+      <!-- Right OBS Chat Slot (1300, 453, 592x599) -->
+      <div class="obs-slot obs-chat-slot">
+        <div class="obs-slot-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <div class="obs-slot-title">OBS CHAT SLOT</div>
+          <div class="obs-slot-size">592 × 599</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Overview Modal (O key) -->
+  <div class="overview-modal" id="overview-modal" data-runtime-chrome>
+    <div class="overview-head">
+      <h2>2027년 1월 라인업 전체 보기 (20종)</h2>
+      <button type="button" class="chrome-btn" id="btn-overview-close">닫기</button>
+    </div>
+    <div class="overview-grid" id="overview-grid"></div>
+  </div>
+
+  <!-- Inline Editor Toolbar (E key) -->
+  <div class="edit-toolbar" id="edit-toolbar" data-runtime-chrome>
+    <span class="edit-status" id="edit-status">편집 모드 활성</span>
+    <button type="button" class="edit-btn" id="edit-font-dec">A-</button>
+    <button type="button" class="edit-btn" id="edit-font-inc">A+</button>
+    <button type="button" class="edit-btn" id="edit-add-tag">+ 태그</button>
+    <button type="button" class="edit-btn" id="edit-del-tag">태그 삭제</button>
+    <button type="button" class="edit-btn" id="edit-undo">되돌리기</button>
+    <button type="button" class="edit-btn" id="edit-redo">다시</button>
+    <button type="button" class="edit-btn edit-btn--danger" id="edit-reset">초기화</button>
+    <button type="button" class="edit-btn edit-btn--save" id="edit-save">HTML 저장</button>
+    <button type="button" class="edit-btn" id="edit-close">완료</button>
+  </div>
+
+  <div class="toast" id="toast" data-runtime-chrome></div>
+
+  <!-- Embedded Master Data (edited values serialized back here on Ctrl+S) -->
+  <script id="games-data-json" type="application/json">
+{
+  "storageVersion": "v1",
+  "meta": {
+    "title": "게임발굴단 2027년 1월 신작 같이보기",
+    "broadcastDate": "2026-12-28",
+    "deployUrl": "https://balguldan.me/11new/"
+  },
+  "games": [
+    {
+      "slug": "vindictus-defying-fate",
+      "date": "01/07",
+      "title": "빈딕투스: 디파잉 페이트",
+      "shortTitle": "빈딕투스",
+      "platforms": [
+        "PS5",
+        "PC"
+      ],
+      "price": "무료",
+      "korean": "한국어 음성·자막 지원",
+      "voice": true,
+      "noKorean": false,
+      "palette": {
+        "primary": "#C92A2A",
+        "secondary": "#F06543",
+        "surface": "#14161D"
+      },
+      "oneLiner": "언리얼 5로 부활한 마영전 액션, PS5·스팀 크로스플레이 글로벌 OBT 개막",
+      "tags": [
+        "1/7 11:00 ~ 1/14 글로벌 OBT",
+        "한국어 음성 지원",
+        "크로스플레이"
+      ],
+      "points": [
+        "정식 출시 전 누구나 참여 가능한 오픈 베타 테스트 진행",
+        "신규 오리지널 캐릭터 녹티아 포함 6종 플레이어블 수록",
+        "PC 스팀·넥슨닷컴 및 PS5 간 크로스플레이 지원"
+      ],
+      "rawLine": "01/07 빈딕투스: 디파잉 페이트 PS5 | PC 무료 (정식 출시 전 1/7 11:00 ~ 1/14 글로벌 OBT / 한국어 음성 지원 / 크로스플레이)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Hu33xmBxXDI"
+    },
+    {
+      "slug": "ember-and-blade",
+      "date": "01/08",
+      "title": "엠버 앤 블레이드",
+      "shortTitle": "엠버 앤 블레이드",
+      "platforms": [
+        "PC"
+      ],
+      "price": "정가 미정",
+      "korean": "한국어 자막·UI",
+      "voice": false,
+      "noKorean": false,
+      "palette": {
+        "primary": "#FF5A1F",
+        "secondary": "#FFB03A",
+        "surface": "#19120E"
+      },
+      "oneLiner": "라인게임즈 다크 판타지 서바이버라이크, 새해 첫 국산 액션 얼리 액세스",
+      "tags": [
+        "라인게임즈 국산 신작",
+        "얼리 액세스",
+        "PS5 6월·XSX|S 9월",
+        "체험판 배포 중"
+      ],
+      "points": [
+        "스팀·에픽게임즈·스토브 PC 플랫폼 얼리 액세스 선행 출시",
+        "PS5 버전 2027년 6월, XSX|S 버전 9월 추후 확장 예정",
+        "사전 체험판 배포 중으로 구매 전 손맛 점검 가능"
+      ],
+      "rawLine": "01/08 엠버 앤 블레이드 PC 정가 미정 (라인게임즈 국산 신작 / 스팀·에픽·스토브 얼리 액세스 / PS5 6월·XSX|S 9월 추후 출시 / 체험판 배포 중)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=kKKkzBdi3ig"
+    },
+    {
+      "slug": "tokyo-valkyries",
+      "date": "01/14",
+      "title": "도쿄 발키리",
+      "shortTitle": "도쿄 발키리",
+      "platforms": [
+        "NS"
+      ],
+      "price": "44,800원",
+      "korean": "한국어 자막·UI",
+      "voice": false,
+      "noKorean": false,
+      "palette": {
+        "primary": "#E60012",
+        "secondary": "#FF5C8A",
+        "surface": "#1A1015"
+      },
+      "oneLiner": "아크시스템웍스 정식 한국어화 덱 빌딩 로그라이트 RPG, 스위치 패키지 동시 발매",
+      "tags": [
+        "패키지·DL 동시 발매",
+        "아크시스템웍스 유통",
+        "일본어 음성"
+      ],
+      "points": [
+        "qureate 개발 덱 빌딩 로그라이트 RPG 한국어판",
+        "닌텐도 스위치 실물 패키지와 DL 버전 동시 발매",
+        "예약 특전 한정 수량 렌티큘러 카드 제공"
+      ],
+      "rawLine": "01/14 도쿄 발키리 NS 44,800원 (아크시스템웍스 패키지·DL 동시 발매)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=RNgGcErvGZE"
+    },
+    {
+      "slug": "brokenlore-ascend",
+      "date": "01/14",
+      "title": "브로큰로어: 어센드 (BrokenLore: ASCEND)",
+      "shortTitle": "브로큰로어: 어센드",
+      "platforms": [
+        "PS5",
+        "XSX|S",
+        "PC"
+      ],
+      "price": "정가 미정",
+      "korean": "한국어 지원 (스팀 기준)",
+      "voice": false,
+      "noKorean": false,
+      "palette": {
+        "primary": "#2EC4B6",
+        "secondary": "#80FFDB",
+        "surface": "#0D1518"
+      },
+      "oneLiner": "브로큰로어 세계관을 잇는 1인칭 심리 호러, 숨 막히는 수직 등반 공포",
+      "tags": [
+        "스팀 표기 한국어 지원",
+        "DL 온리",
+        "심리 호러"
+      ],
+      "points": [
+        "전 기종 실물 패키지 없이 다운로드 전용 발매",
+        "도쿄 고층 빌딩 배경의 고소 공포·심리 압박 연출",
+        "출시 직전 국내 원화 가격 스토어 최종 확인 필요"
+      ],
+      "rawLine": "01/14 브로큰로어: 어센드 (BrokenLore: ASCEND) PS5 | XSX|S | PC 정가 미정 (스팀 표기 기준 한국어 지원 / DL 온리)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=9e6kcwHZD-E"
+    },
+    {
+      "slug": "danganronpa-2x2",
+      "date": "01/14",
+      "title": "슈퍼 단간론파 2×2",
+      "shortTitle": "단간론파 2×2",
+      "platforms": [
+        "PS5",
+        "XSX|S",
+        "PC",
+        "NS2",
+        "NS"
+      ],
+      "price": "정가 미정",
+      "korean": "비한글화",
+      "voice": false,
+      "noKorean": true,
+      "palette": {
+        "primary": "#E91E63",
+        "secondary": "#00D2D3",
+        "surface": "#160E18"
+      },
+      "oneLiner": "피해자·범인·트릭이 완전히 뒤바뀐 신규 시나리오 합본, 아쉬운 공식 한국어 미지원",
+      "tags": [
+        "비한글화",
+        "리메이크+신규 합본",
+        "NS2 키카드 변경 이슈"
+      ],
+      "points": [
+        "원작 2편 리메이크와 완전 신규 시나리오 동시 수록",
+        "공식 스토어 기준 한국어 미지원으로 언어 장벽 존재",
+        "닌텐도 스위치 2 패키지 키카드 변경 이슈 주목"
+      ],
+      "rawLine": "01/14 슈퍼 단간론파 2×2 PS5 | XSX|S | PC | NS2 | NS 정가 미정 (비한글화 / 원작 리메이크+신규 시나리오 합본 / NS2 패키지 키카드 변경 이슈)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=t6Ku72wcnxQ"
+    },
+    {
+      "slug": "terranigma",
+      "date": "01/14",
+      "title": "천지창조 (Terranigma)",
+      "shortTitle": "천지창조",
+      "platforms": [
+        "PS5",
+        "NS2",
+        "NS"
+      ],
+      "price": "정가 미정",
+      "korean": "비한글화",
+      "voice": false,
+      "noKorean": true,
+      "palette": {
+        "primary": "#2B7DE9",
+        "secondary": "#F4C430",
+        "surface": "#0E1624"
+      },
+      "oneLiner": "에닉스 명작 천지창조 현세대 콘솔 복각, 여전히 높은 언어의 벽",
+      "tags": [
+        "비한글화",
+        "SFC 명작 재출시",
+        "현세대 복각"
+      ],
+      "points": [
+        "1995년 슈퍼패미컴 액션 RPG 고전의 현세대 이식작",
+        "PS5·스위치 2·스위치 멀티 플랫폼 동시 발매",
+        "공식 한국어 미지원으로 레트로 팬층 중심 관심작"
+      ],
+      "rawLine": "01/14 천지창조 (Terranigma) PS5 | NS2 | NS 정가 미정 (비한글화 / SFC 명작 현세대 재출시)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=TimC_NyEmsk"
+    },
+    {
+      "slug": "ananta",
+      "date": "01/15",
+      "title": "무한대",
+      "shortTitle": "무한대",
+      "platforms": [
+        "PS5",
+        "PC",
+        "iOS",
+        "Android"
+      ],
+      "price": "무료",
+      "korean": "한국어 음성·자막 지원",
+      "voice": true,
+      "noKorean": false,
+      "palette": {
+        "primary": "#00B4D8",
+        "secondary": "#FF6B6B",
+        "surface": "#0E1722"
+      },
+      "oneLiner": "웹스윙 활강부터 도심 카체이싱까지, 한국어 풀더빙 어반 오픈월드 RPG 정식 오픈",
+      "tags": [
+        "한국어 음성 지원",
+        "부분유료화",
+        "KST 11:00 오픈",
+        "크로스 플랫폼"
+      ],
+      "points": [
+        "넷이즈 네이키드 레인 개발 어반 판타지 오픈월드 RPG",
+        "PS5·PC·모바일 크로스 플랫폼 및 한국어 풀더빙 지원",
+        "기본 무료 플레이 기반 치장·패키지 부분유료화 구조"
+      ],
+      "rawLine": "01/15 무한대 PS5 | PC | iOS | Android 무료 (부분유료화 / 한국어 음성 지원 / KST 11:00 오픈)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=p5qLy5r5fY8"
+    },
+    {
+      "slug": "stranger-than-heaven",
+      "date": "01/15",
+      "title": "스트레인저 댄 헤븐",
+      "shortTitle": "스트레인저 댄 헤븐",
+      "platforms": [
+        "PS5",
+        "XSX|S",
+        "PC"
+      ],
+      "price": "79,800원",
+      "korean": "한국어 자막·UI",
+      "voice": false,
+      "noKorean": false,
+      "palette": {
+        "primary": "#D99B26",
+        "secondary": "#F2C94C",
+        "surface": "#15120E"
+      },
+      "oneLiner": "용과 같이 스튜디오 완전 신규 IP, 다섯 시대·다섯 도시를 건너는 50년의 느와르",
+      "tags": [
+        "패키지 PS5 한정",
+        "PC·XSX|S DL 온리",
+        "다겜 예구 71,800원",
+        "게임패스 데이원"
+      ],
+      "points": [
+        "1915~1965년 다섯 시대를 오가는 RGG 스튜디오 신규 액션",
+        "디럭스 99,800원·컬렉터스 174,800원 별도 판매",
+        "스팀 버전 한국 시간 1/15 14:00 해금 예정"
+      ],
+      "rawLine": "01/15 스트레인저 댄 헤븐 PS5 | XSX|S | PC 79,800원 (용과 같이 스튜디오 신작 / 패키지는 PS5만 발매·PC 및 XSX|S DL 온리 / 다이렉트게임즈 예구가 71,800원 / 게임패스 데이원 / 스팀 KST 14:00 해금)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=HUrFCyw5le4"
+    },
+    {
+      "slug": "panzer-dragoon-zwei-remake",
+      "date": "01/21",
+      "title": "팬저 드라군 II 츠바이: 리메이크",
+      "shortTitle": "팬저 드라군 II",
+      "platforms": [
+        "PS5",
+        "XSX|S",
+        "PC",
+        "NS2"
+      ],
+      "price": "정가 미정",
+      "korean": "비한글화",
+      "voice": false,
+      "noKorean": true,
+      "palette": {
+        "primary": "#3A86FF",
+        "secondary": "#E0AA3E",
+        "surface": "#0F1724"
+      },
+      "oneLiner": "세가 새턴 전설의 드래곤 레일 슈팅, 긴 침묵 깨고 리메이크 출시",
+      "tags": [
+        "비한글화",
+        "해외 24.99달러",
+        "리메이크"
+      ],
+      "points": [
+        "전작 리메이크에 이은 세가 새턴 명작 속편 복원작",
+        "해외 공식 기준 24.99달러 책정·국내 원화가 미정",
+        "공식 지원 언어 9종 내 한국어 미포함"
+      ],
+      "rawLine": "01/21 팬저 드라군 II 츠바이: 리메이크 PS5 | XSX|S | PC | NS2 정가 미정 (비한글화 / 해외 24.99달러)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=HMdg9Q3O2j0"
+    },
+    {
+      "slug": "forza-horizon-6",
+      "date": "01/26",
+      "title": "포르자 호라이즌 6",
+      "shortTitle": "포르자 호라이즌 6",
+      "platforms": [
+        "PS5"
+      ],
+      "price": "79,800원",
+      "korean": "한국어 음성·자막 지원",
+      "voice": true,
+      "noKorean": false,
+      "palette": {
+        "primary": "#FF4D4D",
+        "secondary": "#FF9F1C",
+        "surface": "#12141E"
+      },
+      "oneLiner": "일본 열도를 누비는 오픈월드 레이싱 끝판왕, 한국어 더빙 그대로 PS5 상륙",
+      "tags": [
+        "한국어 음성 지원",
+        "PS5 DL 온리",
+        "1/21 프리미엄 선행",
+        "디럭스 표기 주의"
+      ],
+      "points": [
+        "PC·XSX|S 기출시 본편의 PS5 디지털 전용 이식판",
+        "프리미엄 에디션 구매 시 1/21 오키나와 확장팩 동시 선행",
+        "주의: PS 스토어 디럭스 상품명 영·일어 표기 재확인 필수"
+      ],
+      "rawLine": "01/26 포르자 호라이즌 6 PS5 79,800원 (한국어 음성 지원 / PS5 DL 온리 / PC·XSX|S 기출시 이식 / 프리미엄 에디션 1/21 얼리 액세스 / 주의: PS 스토어 디럭스 상품명은 영·일어판 표기 확인 필요)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=oYhaW-Vr4wg"
+    },
+    {
+      "slug": "sf6-tifa-dlc",
+      "date": "01/26",
+      "title": "스트리트 파이터 6 — 티파 록하트 DLC",
+      "shortTitle": "스파6 티파 DLC",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "XSX|S",
+        "PC",
+        "NS2"
+      ],
+      "price": "단품 가격 미정",
+      "korean": "한국어 자막·UI",
+      "voice": false,
+      "noKorean": false,
+      "palette": {
+        "primary": "#D62828",
+        "secondary": "#2EC4B6",
+        "surface": "#161114"
+      },
+      "oneLiner": "파이널 판타지 7 티파 록하트 전격 참전, 격투 게임계를 뒤흔든 크로스오버",
+      "tags": [
+        "FF7 게스트 참전",
+        "대형 업데이트",
+        "본편 한국어 지원"
+      ],
+      "points": [
+        "시즌 4 게스트 파이터로 티파 록하트 정식 합류",
+        "현세대 콘솔·PC·스위치 2 전 기종 동시 배포",
+        "단품 파이터 코인·패스 가격은 배포 당일 확인 필요"
+      ],
+      "rawLine": "01/26 스트리트 파이터 6 — 티파 록하트 DLC PS5 | PS4 | XSX|S | PC | NS2 단품 가격 미정 (FF7 게스트 참전 대형 업데이트 / 본편 한국어 자막 지원)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Qdw-FGfclxc"
+    },
+    {
+      "slug": "until-dawn-2",
+      "date": "01/28",
+      "title": "언틸 던 2",
+      "shortTitle": "언틸 던 2",
+      "platforms": [
+        "PS5"
+      ],
+      "price": "58,800원",
+      "korean": "한국어 자막·UI",
+      "voice": false,
+      "noKorean": false,
+      "palette": {
+        "primary": "#C81E2B",
+        "secondary": "#94A3B8",
+        "surface": "#0C1016"
+      },
+      "oneLiner": "선택 하나에 생사가 갈리는 인터랙티브 호러 정식 후속작, 외딴 섬 리조트의 악몽",
+      "tags": [
+        "PS5 독점",
+        "패키지 64,800원 상이",
+        "PS스토어 일부 1/27"
+      ],
+      "points": [
+        "DL 정가 58,800원 대비 일부 패키지 판매처 64,800원 책정",
+        "디지털 디럭스 69,800원·PS5 Pro 성능 향상 대응",
+        "고스트 헌터 촬영팀 8명의 생존 분기·수집 요소 수록"
+      ],
+      "rawLine": "01/28 언틸 던 2 PS5 58,800원 (PS5 독점 / DL 58,800원·패키지 일부 판매처 64,800원 가격 상이 / PS 스토어 일부 1/27 표기)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Zv5kk_Ck65k"
+    },
+    {
+      "slug": "fate-extra-record",
+      "date": "01/28",
+      "title": "페이트/엑스트라 레코드",
+      "shortTitle": "페이트 엑스트라",
+      "platforms": [
+        "PS5",
+        "PS4",
+        "PC",
+        "NS2",
+        "NS"
+      ],
+      "price": "79,800원",
+      "korean": "한국어 자막·UI",
+      "voice": false,
+      "noKorean": false,
+      "palette": {
+        "primary": "#D8232A",
+        "secondary": "#E5C158",
+        "surface": "#190E12"
+      },
+      "oneLiner": "덱 구축형 커맨드 배틀로 전면 재탄생한 달의 성배전쟁 풀 리메이크",
+      "tags": [
+        "NS2 키카드(27GB)",
+        "PS4·NS1 DL 온리",
+        "한정판 119,000원",
+        "체험판 배포 중"
+      ],
+      "points": [
+        "스위치 2 패키지는 키카드 방식으로 27GB 다운로드 필수",
+        "스팀 버전 KST 1/28 17:00 해금·디지털 디럭스 109,800원",
+        "1회전 끝부분까지 본편 연동 체험판 배포 중"
+      ],
+      "rawLine": "01/28 페이트/엑스트라 레코드 PS5 | PS4 | PC | NS2 | NS 79,800원 (NS2 키카드·27GB 다운로드 필수 / PS4·NS1은 DL 온리 / 한정판 119,000원 / 스팀 KST 17:00 해금 / 본편 연동 체험판 배포 중)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=cXjWs5MMA5w"
+    },
+    {
+      "slug": "metroid-ravenous",
+      "date": "01/28",
+      "title": "메트로이드 래버너스",
+      "shortTitle": "메트로이드 래버너스",
+      "platforms": [
+        "NS2"
+      ],
+      "price": "79,800원",
+      "korean": "한국어 자막·UI",
+      "voice": false,
+      "noKorean": false,
+      "palette": {
+        "primary": "#10B981",
+        "secondary": "#F97316",
+        "surface": "#081512"
+      },
+      "oneLiner": "스위치 2 전용 퍼스트파티 메트로이드 신작, 실물 카트리지 온전 수록 확정",
+      "tags": [
+        "NS2 전용",
+        "실물 게임카드 수록",
+        "패키지 88,000원"
+      ],
+      "points": [
+        "DL 79,800원·패키지 일반판 88,000원 가격 차이 존재",
+        "키카드가 아닌 18.7GB 본편 온전 수록 실물 카트리지 발매",
+        "신규 아미보 및 스페셜 에디션 동시 라인업 전개"
+      ],
+      "rawLine": "01/28 메트로이드 래버너스 NS2 79,800원 (NS2 전용 / DL 79,800원·패키지 88,000원 가격 상이 / 키카드 아닌 실물 게임카드 온전 수록)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ku-vSTDNsT8"
+    },
+    {
+      "slug": "edf6-switch2",
+      "date": "01/28",
+      "title": "지구방위군 6 for Nintendo Switch 2",
+      "shortTitle": "지구방위군 6 NS2",
+      "platforms": [
+        "NS2"
+      ],
+      "price": "59,300원",
+      "korean": "한국어 음성·자막 지원",
+      "voice": true,
+      "noKorean": false,
+      "palette": {
+        "primary": "#65A30D",
+        "secondary": "#FACC15",
+        "surface": "#10160D"
+      },
+      "oneLiner": "초월 한국어 더빙 그대로 스위치 2 화면분할·휴대 참전, 50GB 여유 공간 필수",
+      "tags": [
+        "한국어 음성 지원",
+        "NS2 키카드(50GB+)",
+        "e숍 예구 10% 할인",
+        "업그레이드 패스 없음"
+      ],
+      "points": [
+        "키카드 방식으로 50GB 이상 본체·microSD Express 공간 필수",
+        "최대 4인 온라인·로컬 통신 및 2인 화면분할 협력 지원",
+        "기존 기종 보유자 대상 업그레이드 패스 미제공"
+      ],
+      "rawLine": "01/28 지구방위군 6 for Nintendo Switch 2 NS2 59,300원 (한국어 음성 지원 / NS2 키카드·50GB 이상 다운로드 필수 / e숍 예구 10% 할인가 / 기존 기종 업그레이드 패스 없음)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=GUcPUufixnA"
+    },
+    {
+      "slug": "caladrius2-dark-element",
+      "date": "01/28",
+      "title": "칼라드리우스 2 / 다크 엘레멘트",
+      "shortTitle": "칼라드리우스 2",
+      "platforms": [
+        "PS5",
+        "PC",
+        "NS"
+      ],
+      "price": "54,800원",
+      "korean": "한국어 자막·UI",
+      "voice": false,
+      "noKorean": false,
+      "palette": {
+        "primary": "#BE123C",
+        "secondary": "#CBD5E1",
+        "surface": "#161016"
+      },
+      "oneLiner": "고딕 판타지 탄막 슈팅 칼라드리우스 정통 후속작, 1월 말 전격 합류",
+      "tags": [
+        "12월에서 연기",
+        "한정판 79,800원",
+        "PC 정가 미정"
+      ],
+      "points": [
+        "당초 2026년 12월 발매 예정에서 1월 28일로 일정 변경",
+        "PS5·스위치 패키지 일반판 54,800원·한정판 79,800원",
+        "스팀 PC 버전 디지털 판매가는 추후 스토어 공개 예정"
+      ],
+      "rawLine": "01/28 칼라드리우스 2 / 다크 엘레멘트 PS5 | PC | NS 54,800원 (기존 12월에서 연기 / 콘솔 패키지 54,800원·한정판 79,800원 / PC 정가 미정)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=85rV9s1eRM0"
+    },
+    {
+      "slug": "taito-milestones-5",
+      "date": "01/28",
+      "title": "타이토 마일스톤 5",
+      "shortTitle": "타이토 마일스톤 5",
+      "platforms": [
+        "NS"
+      ],
+      "price": "정가 미정",
+      "korean": "한국어 메뉴·매뉴얼",
+      "voice": false,
+      "noKorean": false,
+      "palette": {
+        "primary": "#E60012",
+        "secondary": "#FFD60A",
+        "surface": "#13141A"
+      },
+      "oneLiner": "스페이스 인베이더부터 다라이어스 II까지, USB 마우스 지원하는 고전 아케이드 10선",
+      "tags": [
+        "해외 DL 29.99$",
+        "패키지 39.99$",
+        "한국어 메뉴·매뉴얼",
+        "아크시스템웍스 유통"
+      ],
+      "points": [
+        "1978~1990년 타이토 아케이드 명작 10종 통합 수록",
+        "알카노이드 리벤지 오브 DOH 등 일부 타이틀 USB 마우스 대응",
+        "닌텐도 스위치 패키지 및 다운로드 동시 발매 예정"
+      ],
+      "rawLine": "01/28 타이토 마일스톤 5 NS 정가 미정 (해외 DL 29.99달러·패키지 39.99달러 / 아크시스템웍스 패키지·DL 발매 / 한국어 메뉴·매뉴얼 지원)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=hwLWsDWlan4"
+    },
+    {
+      "slug": "tropico-7",
+      "date": "01/28",
+      "title": "트로피코 7",
+      "shortTitle": "트로피코 7",
+      "platforms": [
+        "PS5",
+        "XSX|S",
+        "PC",
+        "NS2"
+      ],
+      "price": "64,900원",
+      "korean": "한국어 자막·UI",
+      "voice": false,
+      "noKorean": false,
+      "palette": {
+        "primary": "#0D9488",
+        "secondary": "#F59E0B",
+        "surface": "#0B1816"
+      },
+      "oneLiner": "지형을 깎는 테라포밍과 스위치 2 마우스 조작 탑재, 독재자 시뮬레이션의 귀환",
+      "tags": [
+        "예구 58,410원(-10%)",
+        "디럭스 1/27 선행",
+        "패키지 DL 코드 동봉",
+        "게임패스 데이원"
+      ],
+      "points": [
+        "콘솔 1/28·스팀 KST 1/29 01:00 해금, 스위치 1 미출시",
+        "패키지판은 실물 디스크·카트리지 없이 다운로드 코드 동봉",
+        "스위치 2 조이콘 마우스 조작·테라포밍·의회 시스템 도입"
+      ],
+      "rawLine": "01/28 트로피코 7 PS5 | XSX|S | PC | NS2 64,900원 (콘솔 1/28·스팀 KST 1/29 01:00 해금 / 스팀·PS+ 예구 10% 할인가 58,410원 / 디럭스 예구 시 1/27 얼리 액세스 / 패키지는 DL 코드 동봉 / NS1 미출시 / 게임패스 데이원)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=YizNhH1ErZM"
+    },
+    {
+      "slug": "warhammer-40k-dark-heresy",
+      "date": "01/28",
+      "title": "워해머 40,000: 다크 헤러시",
+      "shortTitle": "다크 헤러시",
+      "platforms": [
+        "PS5",
+        "XSX|S",
+        "PC"
+      ],
+      "price": "정가 미정",
+      "korean": "비한글화",
+      "voice": false,
+      "noKorean": true,
+      "palette": {
+        "primary": "#CA8A04",
+        "secondary": "#DC2626",
+        "surface": "#17120D"
+      },
+      "oneLiner": "로그 트레이더 개발사 아울캣의 신작 이단심문관 CRPG, 방대한 분량의 비한글화 난관",
+      "tags": [
+        "비한글화",
+        "스팀 KST 23:00 해금",
+        "CRPG"
+      ],
+      "points": [
+        "워해머 40K 세계관 이단심문관 중심 턴제 파티 CRPG",
+        "스팀 버전 한국 시간 1/28 23:00 글로벌 동시 해금",
+        "텍스트 비중이 높은 장르이나 공식 한국어 미지원"
+      ],
+      "rawLine": "01/28 워해머 40,000: 다크 헤러시 PS5 | XSX|S | PC 정가 미정 (비한글화 / 스팀 KST 23:00 해금)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=PKccIqfBskc"
+    },
+    {
+      "slug": "biohazard-re-trilogy-ns2",
+      "date": "01/29",
+      "title": "바이오하자드 RE:2 / RE:3 / RE:4 패키지",
+      "shortTitle": "바이오하자드 RE 3부작",
+      "platforms": [
+        "NS2"
+      ],
+      "price": "정가 미정",
+      "korean": "한국어 자막·UI",
+      "voice": false,
+      "noKorean": false,
+      "palette": {
+        "primary": "#DC2626",
+        "secondary": "#F87171",
+        "surface": "#111317"
+      },
+      "oneLiner": "스위치 2로 발매되는 바이오하자드 RE 3부작 실물 패키지, 전 타이틀 키카드 채택",
+      "tags": [
+        "NS2 키카드 패키지",
+        "DL 26년 10월 기출시",
+        "한국어 자막 지원"
+      ],
+      "points": [
+        "2026년 10월 선행 발매된 DL판의 뒤를 잇는 실물 패키지",
+        "RE:2·RE:3·RE:4 전 타이틀 게임 키카드 형식 채용",
+        "국내 실물 패키지 정가 및 합본 구성은 유통 공지 확인 필요"
+      ],
+      "rawLine": "01/29 바이오하자드 RE:2 / RE:3 / RE:4 패키지 NS2 정가 미정 (NS2 키카드 패키지 발매 / DL판은 2026년 10월 기출시 / 한국어 자막 지원)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=0LlESLZdIGs"
+    }
+  ]
+}
+  </script>
+
+  <script src="js/games-data.js"></script>
+  <script src="js/stage-engine.js"></script>
+  <script src="js/inline-editor.js"></script>
+</body>
+</html>
