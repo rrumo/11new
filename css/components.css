@@ -60,9 +60,9 @@
   transform: translate3d(-120%, 0, 0) skewX(-12deg);
   pointer-events: none;
 }
-.wipe-band.b1 { background: #ffffff; }
-.wipe-band.b2 { background: #111215; }
-.wipe-band.b3 { background: linear-gradient(120deg, #1b1c20, #2b2d34 55%, #0d0e11); }
+.wipe-band.b1 { background: var(--wipe-c1, #ffffff); }
+.wipe-band.b2 { background: var(--wipe-c2, #111215); }
+.wipe-band.b3 { background: var(--wipe-c3, #1f2127); }
 
 #wipe-overlay.is-running-fwd .wipe-band.b1 { animation: wipeFwd 560ms cubic-bezier(.22, 1, .36, 1) 0ms forwards; }
 #wipe-overlay.is-running-fwd .wipe-band.b2 { animation: wipeFwd 560ms cubic-bezier(.22, 1, .36, 1) 55ms forwards; }

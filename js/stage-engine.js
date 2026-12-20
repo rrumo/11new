@@ -110,7 +110,15 @@
     }));
   }
 
+  function applyGamePalette(g) {
+    const pal = g?.palette || {};
+    game.style.setProperty('--g-primary', pal.primary || '#141518');
+    game.style.setProperty('--g-secondary', pal.secondary || '#3a3d46');
+    game.style.setProperty('--g-surface', pal.surface || '#111215');
+  }
+
   function renderGame(g) {
+    applyGamePalette(g);
     const shot = shots[g.slug] || {};
     const src = shot.still ? 'assets/stills/' + g.slug + '.webp' : path(g);
     if (poster.getAttribute('src') !== src) poster.src = src;
@@ -300,6 +308,17 @@
       return;
     }
 
+    const targetGameIdx = gameAt(target);
+    const targetGame = targetGameIdx >= 0 ? store.getGame(targetGameIdx) : null;
+    if (targetGame?.palette) {
+      wipe.style.setProperty('--wipe-c1', targetGame.palette.primary);
+      wipe.style.setProperty('--wipe-c2', targetGame.palette.secondary);
+      wipe.style.setProperty('--wipe-c3', targetGame.palette.surface);
+    } else {
+      wipe.style.setProperty('--wipe-c1', '#ffffff');
+      wipe.style.setProperty('--wipe-c2', '#111215');
+      wipe.style.setProperty('--wipe-c3', '#1f2127');
+    }
     const direction = target > step ? 1 : -1;
     void wipe.offsetWidth;
     wipe.classList.add(direction > 0 ? 'is-running-fwd' : 'is-running-bwd');

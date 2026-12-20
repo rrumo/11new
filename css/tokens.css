@@ -24,7 +24,7 @@
   --body: "Wanted", "Wanted Sans", "Pretendard", "Malgun Gothic", sans-serif;
   --display: "Paperlogy Show", "Paperlogy", var(--body);
   --ease: cubic-bezier(.16, .8, .22, 1);
-  --point: polygon(0 0, calc(100% - 66px) 0, 100% 50%, calc(100% - 66px) 100%, 0 100%);
+  --point: polygon(-12px -12px, calc(100% - 66px) -12px, 100% 50%, calc(100% - 66px) calc(100% + 12px), -12px calc(100% + 12px));
 }
 * { box-sizing: border-box; }
 body, h1, h2, p, dl, dd, ul { margin: 0; }
