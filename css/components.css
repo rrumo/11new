@@ -35,41 +35,112 @@
   letter-spacing: -.035em;
   font-weight: 900;
   font-size: 34px;
+  transition: background 160ms ease, transform 180ms var(--ease);
 }
 .entry:nth-child(10n) { border: none; }
 .entry img { width: 108px; aspect-ratio: 16/9; object-fit: cover; }
 .entry time { color: #464850; text-align: center; font-size: 32px; }
 .entry span { min-width: 0; }
-.entry:hover, .entry:focus-visible { background: #f1f2f4; }
+.entry:hover, .entry:focus-visible { background: #f1f2f4; transform: translate3d(6px, 0, 0); }
 .calendar { cursor: auto; }
 
-/* Changes between games are masked by a short, two-tone paper fold. */
+/* 3-band staggered monochrome diagonal wipe between slides. */
 #wipe-overlay {
-  display: none;
   position: absolute;
-  inset: 0 -24%;
+  inset: 0;
+  z-index: 40;
   pointer-events: none;
-  background: linear-gradient(60deg,
-    #fff 18%, #0b0c0e 18% 22%, #16171b 22% 73%, #2e3038 73% 77%, #fff 77%);
-  clip-path: polygon(0 0, 89% 0, 100% 50%, 89% 100%, 0 100%, 11% 50%);
+  overflow: hidden;
 }
-#wipe-overlay.run { display: block; }
-@keyframes enter-art { from { transform: translateX(260px); opacity: 0; } }
-@keyframes enter-type { from { transform: translateX(-130px); opacity: 0; } }
-@keyframes enter-detail { from { transform: translateY(24px); opacity: 0; } }
-@keyframes enter-band { from { transform: translateY(100%); } }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.reduced-motion) {
-    .intro .panorama image { animation: enter-art .58s var(--ease) both; }
-    .intro .panorama g:nth-of-type(2) image { animation-delay: .06s; }
-    .intro .panorama g:nth-of-type(3) image { animation-delay: .12s; }
-    .intro-logo { animation: enter-type .5s .02s var(--ease) both; }
-    .month { animation: enter-type .55s .09s var(--ease) both; }
-    .program { animation: enter-type .6s .16s var(--ease) both; }
-    .game[data-phase="cover"] .title-band { animation: enter-band .38s var(--ease) both; }
-    .game[data-phase="info"] .title-copy,
-    .phase-info, .calendar #outro-grid { animation: enter-detail .38s var(--ease) both; }
+.wipe-band {
+  position: absolute;
+  inset: -12% -16%;
+  will-change: transform;
+  transform: translate3d(-120%, 0, 0) skewX(-12deg);
+  pointer-events: none;
+}
+.wipe-band.b1 { background: #ffffff; }
+.wipe-band.b2 { background: #111215; }
+.wipe-band.b3 { background: linear-gradient(120deg, #1b1c20, #2b2d34 55%, #0d0e11); }
+
+#wipe-overlay.is-running-fwd .wipe-band.b1 { animation: wipeFwd 560ms cubic-bezier(.22, 1, .36, 1) 0ms forwards; }
+#wipe-overlay.is-running-fwd .wipe-band.b2 { animation: wipeFwd 560ms cubic-bezier(.22, 1, .36, 1) 55ms forwards; }
+#wipe-overlay.is-running-fwd .wipe-band.b3 { animation: wipeFwd 560ms cubic-bezier(.22, 1, .36, 1) 110ms forwards; }
+
+#wipe-overlay.is-running-bwd .wipe-band.b1 { animation: wipeBwd 560ms cubic-bezier(.22, 1, .36, 1) 0ms forwards; }
+#wipe-overlay.is-running-bwd .wipe-band.b2 { animation: wipeBwd 560ms cubic-bezier(.22, 1, .36, 1) 55ms forwards; }
+#wipe-overlay.is-running-bwd .wipe-band.b3 { animation: wipeBwd 560ms cubic-bezier(.22, 1, .36, 1) 110ms forwards; }
+
+@keyframes wipeFwd {
+  0%   { transform: translate3d(-115%, 0, 0) skewX(-12deg); }
+  44%  { transform: translate3d(0%, 0, 0) skewX(-12deg); }
+  56%  { transform: translate3d(0%, 0, 0) skewX(-12deg); }
+  100% { transform: translate3d(115%, 0, 0) skewX(-12deg); }
+}
+@keyframes wipeBwd {
+  0%   { transform: translate3d(115%, 0, 0) skewX(12deg); }
+  44%  { transform: translate3d(0%, 0, 0) skewX(12deg); }
+  56%  { transform: translate3d(0%, 0, 0) skewX(12deg); }
+  100% { transform: translate3d(-115%, 0, 0) skewX(12deg); }
+}
+
+@keyframes enter-fold { from { transform: translate3d(-120px, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes enter-art { from { transform: translate3d(200px, 0, 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+@keyframes enter-type { from { transform: translate3d(-100px, 0, 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+@keyframes enter-chevron { from { transform: translate3d(-70px, 0, 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+@keyframes enter-rise { from { transform: translate3d(0, 24px, 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+@keyframes enter-slide-left { from { transform: translate3d(36px, 0, 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+@keyframes enter-band { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes enter-band-top { from { transform: translate3d(0, -100%, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes coverZoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes panoramaDrift {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to   { transform: scale(1.06) translate3d(-14px, -6px, 0); }
+}
+
+/* Always animate unless explicit ?rm=1 reduced-motion class is applied. */
+html:not(.reduced-motion) {
+  .intro.active .fold { animation: enter-fold 540ms var(--ease) both; }
+  .intro.active .panorama g { animation: enter-art 640ms var(--ease) both; }
+  .intro.active .panorama g:nth-of-type(1) { animation-delay: 30ms; }
+  .intro.active .panorama g:nth-of-type(2) { animation-delay: 110ms; }
+  .intro.active .panorama g:nth-of-type(3) { animation-delay: 190ms; }
+  .intro.active .panorama image {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: panoramaDrift 14s ease-in-out infinite alternate;
   }
+  .intro.active .panorama g:nth-of-type(2) image { animation-delay: -4.5s; }
+  .intro.active .panorama g:nth-of-type(3) image { animation-delay: -9s; }
+  .intro.active .intro-logo { animation: enter-type 520ms 60ms var(--ease) both; }
+  .intro.active .month { animation: enter-type 560ms 130ms var(--ease) both; }
+  .intro.active .program { animation: enter-type 620ms 200ms var(--ease) both; }
+
+  .game.anim-cover .cover-art img { animation: coverZoom 820ms cubic-bezier(.22, 1, .36, 1) both; }
+  .game.anim-cover .title-band { animation: enter-band 440ms var(--ease) both; }
+  .game.anim-cover .release { animation: enter-chevron 480ms 60ms var(--ease) both; }
+  .game.anim-cover #cover-title { animation: enter-rise 440ms 110ms var(--ease) both; }
+  .game.anim-cover #cover-oneliner { animation: enter-rise 440ms 180ms var(--ease) both; }
+
+  .game.anim-info .title-band { animation: enter-band-top 440ms var(--ease) both; }
+  .game.anim-info .details dl { animation: enter-slide-left 440ms 110ms var(--ease) both; }
+  .game.anim-info #info-points li { animation: enter-slide-left 420ms var(--ease) both; }
+  .game.anim-info #info-points li:nth-child(1) { animation-delay: 170ms; }
+  .game.anim-info #info-points li:nth-child(2) { animation-delay: 240ms; }
+  .game.anim-info #info-points li:nth-child(3) { animation-delay: 310ms; }
+  .game.anim-info #info-points li:nth-child(4) { animation-delay: 380ms; }
+  .game.anim-info #info-tags { animation: enter-rise 380ms 260ms var(--ease) both; }
+
+  .calendar.active header { animation: enter-band-top 420ms var(--ease) both; }
+  .calendar.active .entry {
+    animation: enter-rise 360ms var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 18ms);
+  }
+}
+html.reduced-motion * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* Editing is opt-in and never appears on a normal broadcast. */

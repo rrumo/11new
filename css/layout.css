@@ -66,7 +66,13 @@
   inset: 0;
   background: #000;
 }
-.cover-art { bottom: 230px; }
+.cover-art {
+  bottom: 230px;
+  opacity: 1;
+  transform: scale(1);
+  visibility: visible;
+  transition: opacity 380ms var(--ease), transform 520ms var(--ease), visibility 0s linear 0s;
+}
 .cover-art img, .video-frame video { width: 100%; height: 100%; }
 .cover-art img { object-fit: cover; object-position: 50% var(--focus, 50%); }
 /* Let edge-to-edge package artwork breathe without cutting off its lettering. */
@@ -81,7 +87,13 @@
 }
 .full-art::after { left: auto; right: 0; transform: scale(-1); }
 .video-frame video { object-fit: contain; }
-.video-frame { display: none; }
+.video-frame {
+  display: block;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 360ms var(--ease), visibility 0s linear 360ms;
+}
 #video-fallback {
   position: absolute;
   left: 50%;
@@ -100,6 +112,7 @@
   gap: 48px;
   height: 230px;
   background: white;
+  transition: transform 420ms var(--ease), opacity 320ms var(--ease), box-shadow 360ms var(--ease);
 }
 .release {
   position: relative;
@@ -136,12 +149,38 @@
   letter-spacing: -.035em;
   white-space: nowrap;
 }
-#info-platforms, .phase-info { display: none; }
-.game:not([data-phase="cover"]) .cover-art,
-.game[data-phase="trailer"] .title-band,
+#info-platforms { display: none; }
+.phase-info {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 320ms var(--ease), visibility 0s linear 320ms;
+}
+.game:not([data-phase="cover"]) .cover-art {
+  opacity: 0;
+  transform: scale(1.04);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 380ms var(--ease), transform 520ms var(--ease), visibility 0s linear 380ms;
+}
+.game[data-phase="trailer"] .title-band {
+  transform: translate3d(0, 105%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
 .game[data-phase="info"] #cover-oneliner { display: none; }
-.game:not([data-phase="cover"]) .video-frame,
-.game[data-phase="info"] .phase-info,
+.game:not([data-phase="cover"]) .video-frame {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 360ms var(--ease), visibility 0s linear 0s;
+}
+.game[data-phase="info"] .phase-info {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 320ms var(--ease), visibility 0s linear 0s;
+}
 .game[data-phase="info"] #info-platforms { display: block; }
 
 .game[data-phase="info"] .title-band {

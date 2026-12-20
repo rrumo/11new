@@ -209,7 +209,11 @@
     const intro = clone.querySelector('#view-intro');
     if (intro) { intro.hidden = false; intro.classList.add('active'); }
     const game = clone.querySelector('#view-game');
-    if (game) { game.hidden = true; game.classList.remove('active'); game.dataset.phase = 'cover'; }
+    if (game) {
+      game.hidden = true;
+      game.classList.remove('active', 'anim-cover', 'anim-info');
+      game.dataset.phase = 'cover';
+    }
     const outro = clone.querySelector('#view-outro');
     if (outro) { outro.hidden = true; outro.classList.remove('active'); }
     const outroGrid = clone.querySelector('#outro-grid');
@@ -217,7 +221,7 @@
     const video = clone.querySelector('#shared-video');
     if (video) { video.removeAttribute('src'); video.removeAttribute('poster'); }
     const wipe = clone.querySelector('#wipe-overlay');
-    if (wipe) wipe.classList.remove('run');
+    if (wipe) wipe.classList.remove('is-running-fwd', 'is-running-bwd');
     const toast = clone.querySelector('#toast');
     if (toast) { toast.textContent = ''; toast.classList.remove('is-shown'); }
     clone.querySelectorAll('[contenteditable]').forEach((el) => {

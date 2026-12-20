@@ -18,7 +18,7 @@
   document.documentElement.classList.toggle('reduced-motion', quiet);
 
   let step = 0, pending = 0, index = -1, phase = 'cover', returnStep = 0;
-  let loaded = '', muted = false, playRequest = 0, wipeAnimation, toastTimer;
+  let loaded = '', muted = false, playRequest = 0, wipeCommitTimer, wipeCleanTimer, toastTimer;
   const editing = () => window.BalguldanEditor?.isEditing() || false;
   const clamp = n => Math.min(last, Math.max(0, Math.trunc(Number(n)) || 0));
   const gameAt = n => n === 0 || n === last ? -1 : Math.floor((n - 1) / 3);
@@ -60,6 +60,7 @@
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'entry';
+      item.style.setProperty('--i', i);
       const date = document.createElement('time');
       date.textContent = dateLabel(g.date);
       const art = new Image();
@@ -230,7 +231,14 @@
     if (editing()) window.BalguldanEditor.refreshBind();
   }
 
-  function commit(n) {
+  function retriggerAnim(el, cls) {
+    el.classList.remove('anim-cover', 'anim-info');
+    if (!cls || quiet) return;
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  function commit(n, shouldAnimate = false) {
     if (n === last && step !== last) returnStep = step;
     step = n;
     index = gameAt(n);
@@ -242,6 +250,11 @@
     });
     game.dataset.phase = phase;
     render();
+    if (shouldAnimate && active === game) {
+      retriggerAnim(game, phase === 'cover' ? 'anim-cover' : phase === 'info' ? 'anim-info' : '');
+    } else {
+      game.classList.remove('anim-cover', 'anim-info');
+    }
     syncMedia(index < 0 ? null : store.getGame(index));
     const hash = '#/' + (n + 1);
     if (location.hash !== hash) history.replaceState(null, '', hash);
@@ -251,42 +264,51 @@
     const target = clamp(n);
     if (target === pending && !instant) return;
     pending = target;
-    wipeAnimation?.cancel();
-    wipe.classList.remove('run');
+    clearTimeout(wipeCommitTimer);
+    clearTimeout(wipeCleanTimer);
+    wipe.classList.remove('is-running-fwd', 'is-running-bwd');
     if (target === step) return;
     const sameGame = index >= 0 && gameAt(target) === index;
-    const animate = !instant && !reduced.matches && !quiet && !!wipe.animate;
+    const animate = !instant && !quiet;
     const box = $('shared-video-box');
     box.getAnimations().forEach(a => a.cancel());
-    if (!animate || sameGame) {
-      const dock = animate && phase === 'trailer' && target === step + 1;
-      commit(target);
+
+    if (!animate) {
+      commit(target, false);
+      return;
+    }
+
+    if (sameGame) {
+      const prevPhase = phase;
+      const nextPhase = phases[(target - 1) % 3];
+      const dock = prevPhase === 'trailer' && nextPhase === 'info';
+      const expand = prevPhase === 'info' && nextPhase === 'trailer';
+      commit(target, true);
       if (dock) {
-        // Keep the first frame of the inset at the preceding full-screen size.
         box.animate([
           { transform: 'translate(-' + box.offsetLeft + 'px,-' + box.offsetTop +
               'px) scale(' + stage.offsetWidth / box.offsetWidth + ')', transformOrigin: '0 0', zIndex: 2 },
           { transform: 'none', transformOrigin: '0 0', zIndex: 2 },
-        ], { duration: 420, easing: 'cubic-bezier(.22,.84,.26,1)' });
+        ], { duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      } else if (expand) {
+        box.animate([
+          { transform: 'translate(86px, 322px) scale(' + (1040 / 1920) + ')', transformOrigin: '0 0', zIndex: 2 },
+          { transform: 'none', transformOrigin: '0 0', zIndex: 2 },
+        ], { duration: 440, easing: 'cubic-bezier(.22, 1, .36, 1)' });
       }
       return;
     }
 
     const direction = target > step ? 1 : -1;
-    const shift = x => 'translateX(' + x * direction + '%) scaleX(' + direction + ')';
-    wipe.classList.add('run');
-    wipeAnimation = wipe.animate([
-      { transform: shift(-100), easing: 'cubic-bezier(.42,0,.78,.88)' },
-      { transform: shift(0) },
-    ], { duration: 215, fill: 'forwards' });
-    wipeAnimation.onfinish = () => {
+    void wipe.offsetWidth;
+    wipe.classList.add(direction > 0 ? 'is-running-fwd' : 'is-running-bwd');
+    wipeCommitTimer = setTimeout(() => {
       if (target !== pending) return;
-      commit(target);
-      wipeAnimation.cancel();
-      wipeAnimation = wipe.animate([{ transform: shift(0) }, { transform: shift(100) }],
-        { duration: 250, easing: 'cubic-bezier(.18,.52,.42,1)' });
-      wipeAnimation.onfinish = () => wipe.classList.remove('run');
-    };
+      commit(target, true);
+    }, 260);
+    wipeCleanTimer = setTimeout(() => {
+      wipe.classList.remove('is-running-fwd', 'is-running-bwd');
+    }, 680);
   }
 
   function pauseOrPlay() {
