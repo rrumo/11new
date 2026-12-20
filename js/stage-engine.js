@@ -96,7 +96,6 @@
     'taito-milestones-5':         { y: 50, cue: 26.72 },
     'tropico-7':                  { y: 28, cue: 12.2 },
     'warhammer-40k-dark-heresy':  { y: 26, cue: 23.62 },
-    'biohazard-re-trilogy-ns2':   { y: 42, cue: 80.16 },
   };
 
   function renderList(id, kind, items) {
