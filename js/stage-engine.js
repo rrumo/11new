@@ -33,12 +33,12 @@
   resize();
   addEventListener('resize', resize);
 
-  function showToast(message) {
-    if (!editing()) return;
+  function showToast(message, force = false) {
+    if (!editing() && !force) return;
     $('toast').textContent = message;
     $('toast').classList.add('is-shown');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $('toast').classList.remove('is-shown'), 1600);
+    toastTimer = setTimeout(() => $('toast').classList.remove('is-shown'), 1800);
   }
 
   function dateLabel(date) {
@@ -121,8 +121,9 @@
       NS2: 'Nintendo Switch 2', NS: 'Nintendo Switch', 'XSX|S': 'Xbox Series X|S',
     })[p] || p).join('   ·   ');
     $('info-price').textContent = g.price;
-    $('info-lang-value').textContent = g.korean === '비한글화'
-      ? '미지원' : g.korean.replace(/^한국어\s*/, '');
+    $('info-lang-value').textContent = editing()
+      ? g.korean
+      : (g.korean === '비한글화' ? '미지원' : g.korean.replace(/^한국어\s*/, ''));
     renderList('info-points', 'point', g.points);
     renderList('info-tags', 'tag', g.tags);
 
@@ -310,8 +311,8 @@
       return;
     }
     if (key === 'Escape' && editing()) return window.BalguldanEditor.toggle(false);
-    if (e.target.isContentEditable || e.target.matches('input,textarea')) return;
-    if (e.target.closest('a,button') && ['Enter', 'Space'].includes(key)) return;
+    if (e.target?.isContentEditable || e.target?.matches?.('input,textarea')) return;
+    if (e.target?.closest?.('a,button') && ['Enter', 'Space'].includes(key)) return;
     if (e.repeat && !['KeyJ', 'KeyL'].includes(key)) return;
     const playable = index >= 0 && phase !== 'cover';
     switch (key) {
@@ -333,7 +334,10 @@
           if (phase === 'trailer') muted = video.muted;
         }
         break;
-      case 'KeyE': if (index >= 0 && phase !== 'trailer') window.BalguldanEditor.toggle(); break;
+      case 'KeyE':
+        if (index >= 0 && phase !== 'trailer') window.BalguldanEditor.toggle();
+        else showToast('게임 표지 또는 정보 화면에서 E를 눌러 편집할 수 있어', true);
+        break;
       case 'KeyB': case 'KeyF':
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         else document.documentElement.requestFullscreen?.().catch(() => {});

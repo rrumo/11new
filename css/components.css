@@ -83,7 +83,7 @@
   outline-offset: 3px;
 }
 .is-editing [data-editable].is-selected { outline: 3px solid #1683ce; }
-.is-editing .edit-toolbar, .is-editing .toast.is-shown {
+.is-editing .edit-toolbar, .toast.is-shown {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,10 +100,13 @@
   background: #18181b;
   color: #fff;
   box-shadow: 0 3px 18px #0004;
+  z-index: 50;
 }
 .is-editing .edit-toolbar { top: 0; }
-.is-editing .toast.is-shown { top: 66px; }
+.toast.is-shown { top: 66px; }
 .edit-btn { padding: 6px 9px; background: #414146; }
 .edit-btn:hover { background: #626268; }
 .edit-btn--danger { color: #ffb2b6; }
 .edit-btn--save { background: #ffffff; color: #111215; }
+.edit-btn--publish { background: #2b2d34; border: 1px solid #6b6e78; color: #fff; }
+.edit-btn--publish:hover { background: #3c3f48; }

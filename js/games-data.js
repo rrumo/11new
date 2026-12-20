@@ -56,8 +56,9 @@
     return state;
   }
 
-  function exportJsonString() {
+  function exportJsonString(overrideVersion) {
     const clean = deepClone(state);
+    if (overrideVersion) clean.storageVersion = overrideVersion;
     return JSON.stringify(clean, null, 2).replace(/<\//g, '<\\/');
   }
 
