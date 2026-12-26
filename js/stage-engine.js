@@ -403,7 +403,8 @@
   pending = readHash();
   commit(pending);
   addEventListener('hashchange', () => go(readHash(), true));
-  Promise.all([document.fonts.load('600 36px Pretendard'), document.fonts.load('900 82px Pretendard'),
+  Promise.allSettled([document.fonts.load('600 36px "Seoul On Air"'),document.fonts.load('900 82px "Seoul On Air"'),
+    document.fonts.load('600 36px Pretendard'), document.fonts.load('900 82px Pretendard'),
     document.fonts.ready]).then(() => { if (!editing()) render(); }).catch(() => {});
 })();
 

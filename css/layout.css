@@ -270,7 +270,7 @@
 #cover-date {font-size:62px}
 .details dt {flex-shrink:0}
 .details dd {font-size:38px}
-#info-price {font-size:52px}
+#info-price {font-size:52px;letter-spacing:-.015em}
 #info-points {font-size:33px}
 #info-tags {font-size:33px}
 .cover-art.full-art {overflow:hidden}
