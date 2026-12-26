@@ -21,8 +21,8 @@
   let loaded = '', muted = false, playRequest = 0, wipeCommitTimer, wipeCleanTimer, toastTimer;
   const editing = () => window.BalguldanEditor?.isEditing() || false;
   const clamp = n => Math.min(last, Math.max(0, Math.trunc(Number(n)) || 0));
-  const gameAt = n => n === 0 || n === last ? -1 : Math.floor((n - 1) / 3);
-  const stepAt = (i, name) => 1 + 3 * i + Math.max(0, phases.indexOf(name));
+  const gameAt = n => n === 0 || n === last ? -1 : Math.floor((n - 1) / phases.length);
+  const stepAt = (i, name) => 1 + phases.length * i + Math.max(0, phases.indexOf(name));
   const path = (g, type) => type === 'video' ? 'assets/trailers/' + g.slug + '.mp4' :
     'assets/posters/' + g.slug + '.webp';
   const readHash = () => clamp(Number(/^#\/(\d+)$/.exec(location.hash)?.[1]) - 1);
@@ -57,6 +57,7 @@
   }
 
   function renderSchedule() {
+    calendar.style.setProperty('--rows',Math.ceil(store.getGames().length/2));
     const entries = store.getGames().map((g, i) => {
       const item = document.createElement('button');
       item.type = 'button';
@@ -68,7 +69,7 @@
       art.alt = '';
       art.src = path(g);
       const title = document.createElement('span');
-      title.textContent = g.title;
+      title.textContent = g.title + (['공개 베타','앞서 해보기','PS5판'].includes(g.kind) ? ' · '+g.kind : '');
       item.append(date, art, title);
       item.onclick = () => go(stepAt(i, 'cover'));
       return item;
@@ -79,23 +80,23 @@
 
   // Each cover uses its official main poster (assets/posters/<slug>.webp) full-bleed.
   const shots = {
-    'vindictus-defying-fate':     { y: 35, cue: 32.65 },
-    'ember-and-blade':            { y: 18, cue: 20.64 },
-    'brokenlore-ascend':          { y: 50, cue: 8.19 },
-    'danganronpa-2x2':            { y: 22, cue: 10.53 },
-    'terranigma':                 { y: 45, cue: 26.72 },
-    'ananta':                     { y: 45, cue: 31.5 },
-    'stranger-than-heaven':       { y: 25, cue: 50.48 },
-    'panzer-dragoon-zwei-remake': { y: 45, cue: 28.9 },
-    'forza-horizon-6':            { y: 50, cue: 12.2 },
-    'sf6-tifa-dlc':               { y: 28, cue: 62.36 },
-    'until-dawn-2':               { y: 30, cue: 56.4 },
-    'fate-extra-record':          { y: 0,  cue: 14.85 },
-    'metroid-ravenous':           { y: 35, cue: 56.41 },
-    'caladrius2-dark-element':    { y: 12, cue: 22.88 },
-    'taito-milestones-5':         { y: 50, cue: 26.72 },
-    'tropico-7':                  { y: 28, cue: 12.2 },
-    'warhammer-40k-dark-heresy':  { y: 26, cue: 23.62 },
+    'vindictus-defying-fate':     { volume: 0.6457, y: 35, cue: 32.65 },
+    'ember-and-blade':            { volume: 0.6310, y: 18, cue: 20.64 },
+    'brokenlore-ascend':          { volume: 0.4074, y: 50, cue: 8.19 },
+    'danganronpa-2x2':            { volume: 0.6607, y: 22, cue: 10.53 },
+    'terranigma':                 { volume: 1.0000, y: 45, cue: 26.72 },
+    'ananta':                     { volume: 0.8414, y: 45, cue: 31.5 },
+    'stranger-than-heaven':       { volume: 1.0000, y: 25, cue: 50.48 },
+    'panzer-dragoon-zwei-remake': { volume: 0.4786, y: 45, cue: 28.9 },
+    'forza-horizon-6':            { volume: 0.6531, y: 50, cue: 12.2 },
+    'sf6-tifa-dlc':               { volume: 0.7161, y: 28, cue: 62.36 },
+    'until-dawn-2':               { volume: 0.7413, y: 30, cue: 56.4 },
+    'fate-extra-record':          { volume: 0.7328, y: 0,  cue: 14.85 },
+    'metroid-ravenous':           { volume: 0.8810, y: 35, cue: 56.41 },
+    'caladrius2-dark-element':    { volume: 0.4786, y: 12, cue: 22.88 },
+    'taito-milestones-5':         { volume: 1.0000, y: 50, cue: 26.72 },
+    'tropico-7':                  { volume: 0.4315, y: 28, cue: 12.2 },
+    'warhammer-40k-dark-heresy':  { volume: 0.6310, y: 26, cue: 23.62 },
   };
 
   function renderList(id, kind, items) {
@@ -121,7 +122,9 @@
     if (poster.getAttribute('src') !== src) poster.src = src;
     poster.style.setProperty('--focus', (shot.y ?? 50) + '%');
     poster.style.setProperty('--art-scale', shot.scale ?? 1);
-    poster.parentElement.classList.remove('full-art');
+    poster.parentElement.classList.add('full-art');
+    poster.parentElement.style.setProperty('--backdrop', 'url(' + JSON.stringify(new URL(src,document.baseURI).href) + ')');
+    $('kind').textContent = g.kind;
     $('cover-date').textContent = editing() ? g.date : dateLabel(g.date);
     $('cover-title').textContent = g.title;
     $('cover-oneliner').textContent = g.oneLiner;
@@ -141,6 +144,7 @@
       el.style.transform = style?.transform || '';
     });
     if (phase === 'trailer') return;
+    fitLine($('info-platforms'), 26);
     fitLine($('cover-title'), 48);
     fitLine($('cover-oneliner'), 28);
     if (phase === 'info') {
@@ -213,6 +217,7 @@
     }
     if (loader) await loader.ready;
     if (playRequest !== request) return;
+    video.volume = shots[g.slug]?.volume ?? 1;
     video.muted = phase === 'info' || muted;
     video.loop = phase === 'info';
     previewStart = shots[g.slug]?.cue ?? 0;
@@ -249,7 +254,7 @@
     if (n === last && step !== last) returnStep = step;
     step = n;
     index = gameAt(n);
-    phase = index < 0 ? 'cover' : phases[(n - 1) % 3];
+    phase = index < 0 ? 'cover' : phases[(n - 1) % phases.length];
     const active = n === 0 ? slides[0] : n === last ? slides[2] : game;
     slides.forEach(el => {
       el.hidden = el !== active;
@@ -276,7 +281,7 @@
     wipe.classList.remove('is-running-fwd', 'is-running-bwd');
     if (target === step) return;
     const sameGame = index >= 0 && gameAt(target) === index;
-    const animate = !instant && !quiet;
+    const animate = !instant && !quiet && !reduced.matches;
     const box = $('shared-video-box');
     box.getAnimations().forEach(a => a.cancel());
 
@@ -287,7 +292,7 @@
 
     if (sameGame) {
       const prevPhase = phase;
-      const nextPhase = phases[(target - 1) % 3];
+      const nextPhase = phases[(target - 1) % phases.length];
       const dock = prevPhase === 'trailer' && nextPhase === 'info';
       const expand = prevPhase === 'info' && nextPhase === 'trailer';
       commit(target, true);
@@ -360,6 +365,8 @@
       case 'ArrowLeft': case 'PageUp': go(pending - 1); break;
       case 'Home': go(0); break;
       case 'End': go(last); break;
+      case 'BracketRight': go(stepAt(Math.min(store.getGames().length-1,index+1),'cover')); break;
+      case 'BracketLeft': go(stepAt(step===last?store.getGames().length-1:Math.max(0,index-1),'cover')); break;
       case 'KeyO': go(step === last ? returnStep : last); break;
       case 'Escape': if (step === last) go(returnStep); break;
       case 'KeyK': if (playable) pauseOrPlay(); break;
@@ -396,6 +403,8 @@
   pending = readHash();
   commit(pending);
   addEventListener('hashchange', () => go(readHash(), true));
-  Promise.all([document.fonts.load('600 36px Wanted'), document.fonts.load('900 82px Wanted'),
+  Promise.all([document.fonts.load('600 36px Pretendard'), document.fonts.load('900 82px Pretendard'),
     document.fonts.ready]).then(() => { if (!editing()) render(); }).catch(() => {});
 })();
+
+

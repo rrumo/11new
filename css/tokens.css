@@ -1,13 +1,13 @@
 /* Self-hosted faces keep the live show independent of the network. */
 @font-face {
-  font-family: "Wanted";
-  src: url("../assets/fonts/WantedSans-SemiBold.woff2") format("woff2");
+  font-family: "Pretendard";
+  src: url("../assets/fonts/Pretendard-SemiBold.ttf") format("truetype");
   font-weight: 600;
   font-display: swap;
 }
 @font-face {
-  font-family: "Wanted";
-  src: url("../assets/fonts/WantedSans-ExtraBlack.woff2") format("woff2");
+  font-family: "Pretendard";
+  src: url("../assets/fonts/Pretendard-Black.ttf") format("truetype");
   font-weight: 900;
   font-display: swap;
 }
@@ -21,7 +21,7 @@
   --accent: #141518;
   --ink: #111215;
   --muted: #52545c;
-  --body: "Wanted", "Wanted Sans", "Pretendard", "Malgun Gothic", sans-serif;
+  --body: "Pretendard", "Malgun Gothic", sans-serif;
   --display: "Paperlogy Show", "Paperlogy", var(--body);
   --ease: cubic-bezier(.16, .8, .22, 1);
   --point: polygon(-12px -12px, calc(100% - 66px) -12px, 100% 50%, calc(100% - 66px) calc(100% + 12px), -12px calc(100% + 12px));

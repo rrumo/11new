@@ -17,7 +17,7 @@
   inset: 38px 90px 46px;
   top: 200px;
   display: grid;
-  grid-template-rows: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows,9), minmax(0, 1fr));
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-flow: column;
   column-gap: 90px;
@@ -38,7 +38,7 @@
   font-size: 34px;
   transition: background 160ms ease, transform 180ms var(--ease);
 }
-.entry:nth-child(10n), .entry:last-child { border: none; }
+.entry:last-child { border: none; }
 .entry img { width: 108px; aspect-ratio: 16/9; object-fit: cover; }
 .entry time { color: #464850; text-align: center; font-size: 32px; }
 .entry span { min-width: 0; }

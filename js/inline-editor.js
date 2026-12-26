@@ -289,7 +289,7 @@
       // Merge edited fields by slug onto the remote game list so deleted games are NEVER resurrected.
       const remoteData = JSON.parse(remoteMatch[2]);
       const localBySlug = new Map(store.getGames().map((g) => [g.slug, g]));
-      const mergeFields = ['date', 'title', 'shortTitle', 'oneLiner', 'price', 'korean', 'voice', 'noKorean', 'points', 'tags', 'customStyles'];
+      const mergeFields = ['date', 'title', 'kind', 'source', 'platforms', 'shortTitle', 'oneLiner', 'price', 'korean', 'voice', 'noKorean', 'points', 'tags', 'customStyles'];
       if (Array.isArray(remoteData.games)) {
         remoteData.games = remoteData.games.map((rg) => {
           const lg = localBySlug.get(rg.slug);
@@ -394,3 +394,4 @@
     publishToGitHub,
   };
 })();
+

@@ -264,3 +264,16 @@
   margin: 0 20px;
   background: #bdc0c5;
 }
+
+.date-stack { display:grid; gap:14px; justify-items:center }
+#kind { font:900 33px/1.2 var(--body);letter-spacing:-.025em }
+#cover-date {font-size:62px}
+.details dt {flex-shrink:0}
+.details dd {font-size:38px}
+#info-price {font-size:52px}
+#info-points {font-size:33px}
+#info-tags {font-size:33px}
+.cover-art.full-art {overflow:hidden}
+.cover-art.full-art::before {content:""; position:absolute; inset:-44px; width:auto; height:auto; background:var(--backdrop) center/cover; filter:blur(30px) brightness(.53); transform:none; clip-path:none}
+.cover-art.full-art::after {display:none}
+.game.anim-cover .cover-art.full-art img {animation:none}

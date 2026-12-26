@@ -1,9 +1,9 @@
 /* ============================================
    GAMES DATA STORE — parses embedded #games-data-json
-   and syncs inline edits with localStorage ("balguldan_11new_v1").
+   and syncs inline edits with localStorage ("balguldan_202701_live").
    ============================================ */
 (function () {
-  const STORAGE_KEY = 'balguldan_11new_v1';
+  const STORAGE_KEY = 'balguldan_202701_live';
 
   function deepClone(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -29,7 +29,7 @@
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (!saved || saved.storageVersion !== baseData.storageVersion) return;
-      if (Array.isArray(saved.games) && saved.games.length === baseData.games.length) {
+      if (Array.isArray(saved.games) && saved.games.length === baseData.games.length && saved.games.every((g,i)=>g?.slug===baseData.games[i].slug)) {
         state = saved;
       }
     } catch (err) {
