@@ -20,6 +20,7 @@
 .cover-art,.video-frame,.title-band,.phase-info {z-index:1}
 .cover-art {background:#080e19}
 .cover-art img,.video-frame video {width:100%;height:100%;object-fit:contain}
+.cover-art img {object-fit:cover}
 .cover-art::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#03060afa 0%,#050812bc 17%,#04070c00 50%),radial-gradient(ellipse at 0 95%,#03060abf,transparent 63%)}
 .video-frame {background:black}
 #video-fallback {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:white;background:#101722;padding:24px;cursor:pointer}
@@ -37,17 +38,15 @@
 #info-platforms {font-size:34px;letter-spacing:-.018em;color:#d3dce6}
 .game[data-phase="info"] .date-stack {align-items:flex-end;flex-direction:column-reverse;font-size:60px;gap:10px}
 .game[data-phase="info"] #kind {font-size:34px}
-.game[data-phase="info"] .video-frame {inset:290px auto auto 76px;width:1104px;height:621px;outline:2px solid #ffffff5e;box-shadow:0 18px 62px #0006}
+.game[data-phase="info"] .video-frame {inset:318px auto auto 76px;width:1104px;height:621px;outline:2px solid #ffffff5e;box-shadow:0 18px 62px #0006}
 .phase-info {position:absolute;inset:0;pointer-events:none}
-.details {position:absolute;left:1246px;right:76px;top:290px;height:621px;display:flex;flex-direction:column;justify-content:center}
+.details {position:absolute;left:1246px;right:76px;top:318px;height:621px;display:flex;flex-direction:column;justify-content:center}
 .details dl {display:grid;gap:24px;padding-bottom:40px;border-bottom:2px solid #ffffff40}
 .details dl div {display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .details dt {font-size:34px;color:#c4cdd8;flex-shrink:0}
 .details dd {font-size:39px;font-weight:900;white-space:nowrap;min-width:0}
 #info-price {font:900 56px/1.2 var(--display);color:#ffe3ac;letter-spacing:-.015em}
-#info-points {display:grid;gap:25px;margin-top:42px;font:600 36px/1.36 var(--body);letter-spacing:-.035em;text-wrap:pretty}
-#info-tags {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;position:absolute;top:953px;left:76px;width:1104px;color:#e4e9f0;font-size:32px;gap:8px 0}
-#info-tags li+li::before {content:"·";margin:0 15px;color:#a0afc2}
+#info-points {display:grid;gap:25px;margin-top:42px;font:600 36px/1.36 var(--body);letter-spacing:-.035em;text-wrap:balance;word-break:keep-all}
 body.is-editing .phase-info [data-editable] {pointer-events:auto}
 .calendar {background:radial-gradient(ellipse at top right,#25334a,#101723 49%,#090e17)}
 .calendar header {display:flex;align-items:center;justify-content:space-between;padding:42px 76px 0}
@@ -61,12 +60,14 @@ body.is-editing .phase-info [data-editable] {pointer-events:auto}
 .entry:hover,.entry:focus-visible {background:#ffffff14}
 .calendar {cursor:auto}
 
-/* Keep logos in baked-in key art clear of the broadcast title. */
-.logo-art[data-phase="cover"] .cover-art {height:795px;background:transparent}
-.logo-art[data-phase="cover"] .cover-art::after {display:none}
-.logo-art[data-phase="cover"] .title-band {bottom:42px;text-align:center}
-.logo-art[data-phase="cover"] .release {justify-content:center}
-.logo-art[data-phase="cover"] .title-copy h2 {font-size:79px;margin:10px 0 8px}
-.logo-art[data-phase="cover"] .title-copy p {font-size:36px}
-.logo-art[data-phase="cover"] .date-stack {font-size:38px}
-.logo-art[data-phase="cover"] #kind {font-size:32px}
+
+.game[data-phase="cover"]:is([data-slug="sf6-tifa-dlc"],[data-slug="metroid-ravenous"]) .cover-art::after {background:radial-gradient(ellipse 82% 52% at left bottom,#03050b 10%,#050711cf 53%,transparent)}
+.game[data-phase="cover"][data-slug="sf6-tifa-dlc"] .title-band {right:565px}
+.game[data-phase="cover"][data-slug="metroid-ravenous"] .title-band {right:875px}
+.game[data-phase="cover"][data-slug="caladrius2-dark-element"] .title-band {left:960px;text-align:right}
+.game[data-phase="cover"][data-slug="caladrius2-dark-element"] h2 {font-size:84px}
+.game[data-phase="cover"][data-slug="caladrius2-dark-element"] .release {justify-content:end}
+.game[data-phase="cover"][data-slug="caladrius2-dark-element"] .cover-art::after {background:radial-gradient(ellipse 73% 50% at right bottom,#03050b 14%,#060712cf 56%,transparent)}
+.game[data-phase="cover"][data-slug="taito-milestones-5"] .title-band {bottom:32px}
+.game[data-phase="cover"][data-slug="taito-milestones-5"] h2 {font-size:78px}
+.game[data-phase="cover"][data-slug="taito-milestones-5"] .date-stack {font-size:37px}

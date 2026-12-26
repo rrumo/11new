@@ -1,6 +1,6 @@
 /* ============================================
    INLINE EDITOR (E key)
-   - Click-to-edit game one-liner, title, date, price, tags, key points
+   - Click-to-edit game one-liner, title, date, price, key points
    - Font size A- / A+, Alt+Drag position offset
    - Add / Remove tag, 30-step Undo/Redo (Ctrl+Z / Ctrl+Y)
    - Reset & Clean HTML Export (Ctrl+S) embedding edited JSON
@@ -50,10 +50,7 @@
       g.voice = text.includes('음성');
     }
     else if (key === 'rawLine') g.rawLine = text;
-    else if (key.startsWith('tag:')) {
-      const ti = parseInt(key.split(':')[1], 10);
-      if (Array.isArray(g.tags) && ti >= 0 && ti < g.tags.length) g.tags[ti] = text;
-    } else if (key.startsWith('point:')) {
+    else if (key.startsWith('point:')) {
       const pi = parseInt(key.split(':')[1], 10);
       if (Array.isArray(g.points) && pi >= 0 && pi < g.points.length) g.points[pi] = text;
     }
@@ -146,36 +143,6 @@
     saveStyleValue(selectedEl, { fontSize: `${next}px` });
   }
 
-  function addTag() {
-    const idx = window.__DECK__.getCurrentGameIndex();
-    if (idx < 0) return window.__DECK__.showToast('게임 화면에서 태그를 추가해줘');
-    const g = store.getGame(idx);
-    const val = window.prompt('추가할 특이사항 태그:');
-    if (!val || !val.trim()) return;
-    pushUndo();
-    g.tags = g.tags || [];
-    g.tags.push(val.trim());
-    store.save();
-    window.__DECK__.rerenderCurrent();
-    bindEditableNodes();
-  }
-
-  function removeSelectedTag() {
-    if (!selectedEl || !selectedEl.dataset.editable.startsWith('tag:')) {
-      return window.__DECK__.showToast('삭제할 특이사항 태그를 먼저 선택해줘');
-    }
-    const idx = window.__DECK__.getCurrentGameIndex();
-    const ti = parseInt(selectedEl.dataset.editable.split(':')[1], 10);
-    const g = store.getGame(idx);
-    if (!g || !Array.isArray(g.tags)) return;
-    pushUndo();
-    g.tags.splice(ti, 1);
-    store.save();
-    selectElement(null);
-    window.__DECK__.rerenderCurrent();
-    bindEditableNodes();
-  }
-
   const GH_REPO = 'rrumo/11new';
   const GH_PATH = 'index.html';
   const TOKEN_KEY = 'balguldan_11new_gh_token';
@@ -218,6 +185,7 @@
     if (outro) { outro.hidden = true; outro.classList.remove('active'); }
     const outroGrid = clone.querySelector('#outro-grid');
     if (outroGrid) outroGrid.replaceChildren();
+    clone.querySelector('#deck-player')?.remove();
     const video = clone.querySelector('#shared-video');
     if (video) { video.removeAttribute('src'); video.removeAttribute('poster'); }
     const wipe = clone.querySelector('#wipe-overlay');
@@ -289,7 +257,7 @@
       // Merge edited fields by slug onto the remote game list so deleted games are NEVER resurrected.
       const remoteData = JSON.parse(remoteMatch[2]);
       const localBySlug = new Map(store.getGames().map((g) => [g.slug, g]));
-      const mergeFields = ['date', 'title', 'kind', 'source', 'platforms', 'shortTitle', 'oneLiner', 'price', 'korean', 'voice', 'noKorean', 'points', 'tags', 'customStyles'];
+      const mergeFields = ['date', 'title', 'kind', 'source', 'platforms', 'shortTitle', 'oneLiner', 'price', 'korean', 'voice', 'noKorean', 'points', 'customStyles'];
       if (Array.isArray(remoteData.games)) {
         remoteData.games = remoteData.games.map((rg) => {
           const lg = localBySlug.get(rg.slug);
@@ -348,8 +316,6 @@
 
   document.getElementById('edit-font-dec').addEventListener('click', () => adjustFontSize(-2));
   document.getElementById('edit-font-inc').addEventListener('click', () => adjustFontSize(2));
-  document.getElementById('edit-add-tag').addEventListener('click', addTag);
-  document.getElementById('edit-del-tag').addEventListener('click', removeSelectedTag);
   document.getElementById('edit-undo').addEventListener('click', () => {
     if (!undoStack.length) return;
     redoStack.push(store.exportJsonString());

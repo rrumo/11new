@@ -24,7 +24,7 @@
   const gameAt = n => n === 0 || n === last ? -1 : Math.floor((n - 1) / phases.length);
   const stepAt = (i, name) => 1 + phases.length * i + Math.max(0, phases.indexOf(name));
   const path = (g, type) => type === 'video' ? 'assets/trailers/' + g.slug + '.mp4' :
-    'assets/posters/' + g.slug + '.webp';
+    'assets/covers/' + g.slug + '.webp';
   const readHash = () => clamp(Number(/^#\/(\d+)$/.exec(location.hash)?.[1]) - 1);
 
   function resize() {
@@ -81,7 +81,7 @@
     calendar.querySelectorAll('span').forEach(el => fitLine(el, 26));
   }
 
-  // Each cover uses its official main poster (assets/posters/<slug>.webp) full-bleed.
+  // Each cover uses its official main poster (assets/covers/<slug>.webp) full-bleed.
   const shots = {
     'vindictus-defying-fate':     { volume: 0.6457, y: 35, cue: 32.65 },
     'ember-and-blade':            { volume: 0.6310, y: 18, cue: 20.64 },
@@ -125,7 +125,7 @@
     if (poster.getAttribute('src') !== src) poster.src = src;
     poster.style.setProperty('--focus', (shot.y ?? 50) + '%');
     poster.style.setProperty('--art-scale', shot.scale ?? 1);
-    game.classList.toggle('logo-art', ['danganronpa-2x2','taito-milestones-5'].includes(g.slug));
+    game.dataset.slug = g.slug;
     game.style.setProperty('--backdrop', 'url(' + JSON.stringify(new URL(src,document.baseURI).href) + ')');
     $('kind').textContent = g.kind;
     $('cover-date').textContent = editing() ? g.date : dateLabel(g.date);
@@ -139,7 +139,6 @@
       ? g.korean
       : (g.korean === '비한글화' ? '미지원' : g.korean.replace(/^한국어\s*/, ''));
     renderList('info-points', 'point', g.points);
-    renderList('info-tags', 'tag', g.tags);
 
     game.querySelectorAll('[data-editable]').forEach(el => {
       const style = g.customStyles?.[el.dataset.editable];
@@ -151,13 +150,7 @@
     fitLine($('info-price'), 42);
     fitLine($('cover-title'), 48);
     fitLine($('cover-oneliner'), 28);
-    if (phase === 'info') {
-      const tags = $('info-tags');
-      tags.style.fontSize = '';
-      while (tags.offsetHeight > 85 && parseFloat(getComputedStyle(tags).fontSize) > 25) {
-        tags.style.fontSize = parseFloat(getComputedStyle(tags).fontSize) - 1 + 'px';
-      }
-    }
+
   }
 
   async function play() {
@@ -191,6 +184,7 @@
   }
 
   async function syncMedia(g) {
+    delete video.dataset.manualSeek;
     const request = ++playRequest;
     if (!g) {
       if (loaded) releaseClip();
@@ -229,7 +223,7 @@
     play();
   }
   video.addEventListener('timeupdate', () => {
-    if (phase !== 'info' || !video.duration || video.seeking) return;
+    if (video.dataset.manualSeek || phase !== 'info' || !video.duration || video.seeking) return;
     const cut = Math.min(previewStart + 18, video.duration - 1.5);
     if (cut > previewStart && video.currentTime >= cut) video.currentTime = previewStart;
   });
@@ -238,7 +232,7 @@
   });
   video.addEventListener('playing', () => { fallback.hidden = true; });
   video.addEventListener('ended', () => {
-    if (phase === 'trailer' && pending === step && video.ended) go(step + 1);
+    if (phase === 'trailer' && pending === step && !video.dataset.scrubbing && video.ended) go(step + 1);
   });
 
   function render() {
@@ -339,6 +333,10 @@
     }, 680);
   }
 
+  function toggleMute() {
+    video.muted = !video.muted;
+    if (phase === 'trailer') muted = video.muted;
+  }
   function pauseOrPlay() {
     if (video.paused) play();
     else { ++playRequest; video.pause(); }
@@ -377,15 +375,11 @@
       case 'KeyK': if (playable) pauseOrPlay(); break;
       case 'KeyJ': case 'KeyL':
         if (playable && Number.isFinite(video.duration)) {
+          video.dataset.manualSeek = "1";
           video.currentTime = Math.min(video.duration, Math.max(0, video.currentTime + (key === 'KeyJ' ? -5 : 5)));
         }
         break;
-      case 'KeyM':
-        if (playable) {
-          video.muted = !video.muted;
-          if (phase === 'trailer') muted = video.muted;
-        }
-        break;
+      case 'KeyM': if (playable) toggleMute(); break;
       case 'KeyE':
         if (index >= 0 && phase !== 'trailer') window.BalguldanEditor.toggle();
         else showToast('게임 표지 또는 정보 화면에서 E를 눌러 편집할 수 있어', true);
@@ -400,6 +394,7 @@
   });
 
   window.__DECK__ = {
+    pauseOrPlay, toggleMute,
     goTo: n => go(n, true),
     goToGame: (i, name = 'cover') => go(stepAt(i, name), true),
     getCurrentStep: () => step, getCurrentGameIndex: () => index,
@@ -412,6 +407,7 @@
     document.fonts.load('900 80px "Paperlogy Show"'),
     document.fonts.ready]).then(() => { if (!editing()) render(); }).catch(() => {});
 })();
+
 
 
 
