@@ -39,6 +39,23 @@
 
   mergeSaved();
 
+  // On hosted URLs (GitHub Pages max-age=600), silently verify latest storageVersion once on load
+  // so opening https://balguldan.me/11new without ?v= never stays stuck on a stale browser cache.
+  if (location.protocol.startsWith('http') && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    fetch(location.pathname, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((html) => {
+        const m = /"storageVersion"\s*:\s*"([^"]+)"/.exec(html);
+        const remoteVer = m && m[1];
+        if (!remoteVer || remoteVer === baseData.storageVersion) return;
+        const guardKey = 'balguldan_11new_reloaded';
+        if (sessionStorage.getItem(guardKey) === remoteVer) return;
+        sessionStorage.setItem(guardKey, remoteVer);
+        location.reload();
+      })
+      .catch(() => {});
+  }
+
   function save() {
     try {
       state.storageVersion = baseData.storageVersion || 'v1';
