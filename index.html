@@ -3,60 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Heavy.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/projectnoonnu/2505-1@1.0/SeoulAlrimTTF-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Paperlogy-9Black.woff2" as="font" type="font/woff2" crossorigin>
   <title>게임발굴단 · 2027년 1월 신작 같이보기</title>
   <link rel="icon" href="assets/balguldan-logo.webp">
-  <link rel="stylesheet" href="css/tokens.css?v=702">
-  <link rel="stylesheet" href="css/layout.css?v=702">
-  <link rel="stylesheet" href="css/components.css?v=702">
+  <link rel="stylesheet" href="css/tokens.css?v=803">
+  <link rel="stylesheet" href="css/layout.css?v=803">
+  <link rel="stylesheet" href="css/components.css?v=803">
 </head>
 <body>
   <main id="deck-stage" class="deck-stage" aria-label="2027년 1월 신작 같이보기">
     <div id="showcase-frame">
       <section id="view-intro" class="slide intro active" aria-labelledby="program-title">
-        <svg class="panorama" viewBox="0 0 1920 1080" aria-hidden="true">
-          <defs>
-            <clipPath id="upper"><path d="M600 0H1920V259L600 500Z"/></clipPath>
-            <clipPath id="middle"><path d="M600 511L1920 270V633L600 874Z"/></clipPath>
-            <clipPath id="lower"><path d="M600 885L1920 644V1080H600Z"/></clipPath>
-          </defs>
-          <g clip-path="url(#upper)">
-            <image href="assets/stills/stranger-than-heaven.webp" x="600" y="-60" width="1360" height="765"/>
-          </g>
-          <g clip-path="url(#middle)">
-            <image href="assets/posters/danganronpa-2x2.webp" x="600" y="151" width="1328" height="747"/>
-          </g>
-          <g clip-path="url(#lower)">
-            <image href="assets/stills/metroid-ravenous.webp" x="600" y="580" width="1380" height="776"/>
-          </g>
-        </svg>
-        <svg class="fold" viewBox="0 0 1920 1080" aria-hidden="true">
-          <defs>
-            <linearGradient id="mono-face" x1="0" y1="0" x2=".85" y2=".7">
-              <stop stop-color="#1b1c20"/><stop offset="1" stop-color="#0d0e11"/>
-            </linearGradient>
-            <linearGradient id="back-fold" x1=".5" y1=".45" x2=".75" y2=".88">
-              <stop stop-color="#050507"/><stop offset="1" stop-color="#18191d"/>
-            </linearGradient>
-          </defs>
-          <path fill="#fff" d="M680 -6H805L1106 505Q1127 540 1106 575L805 1086H680Z"/>
-          <path fill="url(#back-fold)" d="M-6 -6H784L1084 504Q1106 540 1084 576L784 1086H-6Z"/>
-          <path fill="#2c2e34" d="M-6 -6H784L1084 504Q1106 540 1084 576L1028 670 619 -6Z"/>
-          <path fill="url(#mono-face)" d="M-6 -6H720L1019 504Q1041 540 1019 576L720 1086H-6Z"/>
-          <path fill="#ffffff" opacity=".06" d="M-152 540 170 0H267L-55 540Z"/>
-          <path fill="#000000" opacity=".35" d="M-220 532 105 1080H346L21 532Z"/>
-          <path fill="#22242a" d="M-63 612 214 1080H0Z"/>
-        </svg>
+        <div class="duet" aria-hidden="true">
+          <img class="samus" src="assets/posters/metroid-ravenous.webp" alt="" fetchpriority="high">
+          <img class="stranger" src="assets/posters/stranger-than-heaven.webp" alt="" fetchpriority="high">
+        </div>
         <div class="wordmark">
-          <img class="intro-logo" src="assets/balguldan-logo.webp" alt="게임발굴단" width="226" height="134" fetchpriority="high">
-          <h1 id="program-title">
-            <span class="month">2027년 1월</span>
-            <span class="program">
-              <svg viewBox="0 0 956 222" aria-hidden="true">
-                <path fill="white" d="M0 0H879Q892 0 899 12L950 98Q958 111 950 124L899 210Q892 222 879 222H0Z"/>
-              </svg>
-              <span>신작 같이보기</span>
-            </span>
-          </h1>
+          <img class="intro-logo" src="assets/balguldan-logo.webp" alt="게임발굴단">
+          <h1 id="program-title"><span class="month">2027년 1월</span><span class="program">신작 같이보기</span></h1>
         </div>
       </section>
 
@@ -697,8 +663,8 @@
   ]
 }</script>
 
-  <script src="js/games-data.js?v=702"></script>
-  <script src="js/stage-engine.js?v=702"></script>
-  <script src="js/inline-editor.js?v=702"></script>
+  <script src="js/games-data.js?v=803"></script>
+  <script src="js/stage-engine.js?v=803"></script>
+  <script src="js/inline-editor.js?v=803"></script>
 </body>
 </html>

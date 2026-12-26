@@ -64,7 +64,10 @@
       item.className = 'entry';
       item.style.setProperty('--i', i);
       const date = document.createElement('time');
-      date.textContent = dateLabel(g.date);
+      const first = i === 0 || i === Math.ceil(store.getGames().length/2) || store.getGame(i-1).date !== g.date;
+      item.setAttribute('aria-label',dateLabel(g.date)+' '+g.title);
+      date.textContent = first ? g.date.replace('/', '.') : '';
+      item.classList.toggle('new-day',first);
       const art = new Image();
       art.alt = '';
       art.src = path(g);
@@ -122,8 +125,8 @@
     if (poster.getAttribute('src') !== src) poster.src = src;
     poster.style.setProperty('--focus', (shot.y ?? 50) + '%');
     poster.style.setProperty('--art-scale', shot.scale ?? 1);
-    poster.parentElement.classList.add('full-art');
-    poster.parentElement.style.setProperty('--backdrop', 'url(' + JSON.stringify(new URL(src,document.baseURI).href) + ')');
+    game.classList.toggle('logo-art', ['danganronpa-2x2','taito-milestones-5'].includes(g.slug));
+    game.style.setProperty('--backdrop', 'url(' + JSON.stringify(new URL(src,document.baseURI).href) + ')');
     $('kind').textContent = g.kind;
     $('cover-date').textContent = editing() ? g.date : dateLabel(g.date);
     $('cover-title').textContent = g.title;
@@ -145,6 +148,7 @@
     });
     if (phase === 'trailer') return;
     fitLine($('info-platforms'), 26);
+    fitLine($('info-price'), 42);
     fitLine($('cover-title'), 48);
     fitLine($('cover-oneliner'), 28);
     if (phase === 'info') {
@@ -295,6 +299,7 @@
       const nextPhase = phases[(target - 1) % phases.length];
       const dock = prevPhase === 'trailer' && nextPhase === 'info';
       const expand = prevPhase === 'info' && nextPhase === 'trailer';
+      const oldX=box.offsetLeft,oldY=box.offsetTop,oldW=box.offsetWidth;
       commit(target, true);
       if (dock) {
         box.animate([
@@ -304,7 +309,7 @@
         ], { duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)' });
       } else if (expand) {
         box.animate([
-          { transform: 'translate(86px, 322px) scale(' + (1040 / 1920) + ')', transformOrigin: '0 0', zIndex: 2 },
+          { transform: 'translate('+oldX+'px,'+oldY+'px) scale(' + (oldW / stage.offsetWidth) + ')', transformOrigin: '0 0', zIndex: 2 },
           { transform: 'none', transformOrigin: '0 0', zIndex: 2 },
         ], { duration: 440, easing: 'cubic-bezier(.22, 1, .36, 1)' });
       }
@@ -404,8 +409,9 @@
   commit(pending);
   addEventListener('hashchange', () => go(readHash(), true));
   Promise.allSettled([document.fonts.load('600 36px "Seoul On Air"'),document.fonts.load('900 82px "Seoul On Air"'),
-    document.fonts.load('600 36px Pretendard'), document.fonts.load('900 82px Pretendard'),
+    document.fonts.load('900 80px "Paperlogy Show"'),
     document.fonts.ready]).then(() => { if (!editing()) render(); }).catch(() => {});
 })();
+
 
 

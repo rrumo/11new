@@ -1,50 +1,3 @@
-/* The closing schedule doubles as a chapter index when requested with O. */
-.calendar { background: #fff; }
-.calendar header {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: linear-gradient(60deg, #090a0c 8%, #16171b 8% 77%, #2b2d34 77% 79%, #111215 79%);
-  padding: 1px 92px 0;
-  margin: -1px -2px 0;
-  color: white;
-  height: 166px;
-}
-.calendar h2 { font: 900 72px/1.2 var(--display); letter-spacing: -.045em; }
-#outro-grid {
-  position: absolute;
-  inset: 38px 90px 46px;
-  top: 200px;
-  display: grid;
-  grid-template-rows: repeat(var(--rows,9), minmax(0, 1fr));
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-flow: column;
-  column-gap: 90px;
-}
-.entry {
-  display: grid;
-  width: 100%;
-  text-align: left;
-  grid-template-columns: 126px 108px 1fr;
-  align-items: center;
-  gap: 20px;
-  padding: 0;
-  background: none;
-  border-bottom: 2px solid #e2e3e6;
-  white-space: nowrap;
-  letter-spacing: -.035em;
-  font-weight: 900;
-  font-size: 34px;
-  transition: background 160ms ease, transform 180ms var(--ease);
-}
-.entry:last-child { border: none; }
-.entry img { width: 108px; aspect-ratio: 16/9; object-fit: cover; }
-.entry time { color: #464850; text-align: center; font-size: 32px; }
-.entry span { min-width: 0; }
-.entry:hover, .entry:focus-visible { background: #f1f2f4; transform: translate3d(6px, 0, 0); }
-.calendar { cursor: auto; }
-
 /* 3-band staggered monochrome diagonal wipe between slides. */
 #wipe-overlay {
   position: absolute;
@@ -105,17 +58,6 @@
 /* Always animate unless explicit ?rm=1 reduced-motion class is applied. */
 html:not(.reduced-motion) {
   .intro.active .fold { animation: enter-fold 540ms var(--ease) both; }
-  .intro.active .panorama g { animation: enter-art 640ms var(--ease) both; }
-  .intro.active .panorama g:nth-of-type(1) { animation-delay: 30ms; }
-  .intro.active .panorama g:nth-of-type(2) { animation-delay: 110ms; }
-  .intro.active .panorama g:nth-of-type(3) { animation-delay: 190ms; }
-  .intro.active .panorama image {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: panoramaDrift 14s ease-in-out infinite alternate;
-  }
-  .intro.active .panorama g:nth-of-type(2) image { animation-delay: -4.5s; }
-  .intro.active .panorama g:nth-of-type(3) image { animation-delay: -9s; }
   .intro.active .intro-logo { animation: enter-type 520ms 60ms var(--ease) both; }
   .intro.active .month { animation: enter-type 560ms 130ms var(--ease) both; }
   .intro.active .program { animation: enter-type 620ms 200ms var(--ease) both; }
